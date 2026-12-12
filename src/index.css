@@ -139,6 +139,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rf-launch { animation-delay: 1.2s; }
   .rf-launch-flame, .rf-launch-ring, .rf-launch-title, .rf-launch-tagline { animation-duration: 0.01s; animation-delay: 0s; }
+  .btn-primary { transition: none; }
+  .btn-primary:active:not(:disabled) { transform: none; }
 }
 
 /* Buttons carry no styling of their own — each one is dressed by its utility classes.
@@ -154,7 +156,14 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible {
-  outline: 3px solid #43be6c;
+/* Keyboard focus: leaf-700 is 3.3:1 on cream and white (WCAG 1.4.11 needs 3:1; leaf-500 is only 2.3:1).
+   Element + pseudo-class beats the per-field `outline-none` utilities, whose honey border was ~1.3:1. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #2f9e54;
   outline-offset: 2px;
 }
