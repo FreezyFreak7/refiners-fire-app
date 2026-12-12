@@ -112,7 +112,7 @@ const VerseBuilderBoard: React.FC<{
         <button
           type="button"
           onClick={() => onSubmit([...placed])}
-          className="btn-primary w-full rounded-xl py-3 text-sm font-black uppercase tracking-widest"
+          className="btn-primary w-full rounded-xl py-3 text-sm font-black"
         >
           Check order
         </button>
@@ -177,7 +177,7 @@ const BlanksBoard: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="text-xl font-bold leading-loose text-white">
+      <div className="text-xl font-bold leading-loose text-ash-200">
         {renderWithBlanks(question.prompt, (i) => {
           const bankIdx = slots[i];
           return (
@@ -217,7 +217,7 @@ const BlanksBoard: React.FC<{
         <button
           type="button"
           onClick={() => onSubmit(filledWords())}
-          className="btn-primary w-full rounded-xl py-3 text-sm font-black uppercase tracking-widest"
+          className="btn-primary w-full rounded-xl py-3 text-sm font-black"
         >
           Check answer
         </button>
@@ -261,7 +261,7 @@ const TypedBoard: React.FC<{
       className="space-y-4"
     >
       {/* Type directly into each blank, in context. */}
-      <div className="text-xl font-bold leading-loose text-white">
+      <div className="text-xl font-bold leading-loose text-ash-200">
         {renderWithBlanks(question.prompt, (i) => (
           <input
             ref={(el) => { inputRefs.current[i] = el; }}
@@ -281,7 +281,7 @@ const TypedBoard: React.FC<{
         <button
           type="submit"
           disabled={!inputs.every((t) => t.trim())}
-          className="btn-primary w-full rounded-xl py-3 text-sm font-black uppercase tracking-widest disabled:opacity-40"
+          className="btn-primary w-full rounded-xl py-3 text-sm font-black disabled:opacity-40"
         >
           Check answer
         </button>
@@ -347,7 +347,7 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
         <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-gold-400/30 bg-gold-500/15 text-gold-400">
           <Trophy size={30} />
         </div>
-        <h2 className="text-2xl font-black text-white">{quiz.name}</h2>
+        <h2 className="text-2xl font-black text-ash-200">{quiz.name}</h2>
         <div className="mt-2 text-sm text-ash-500">
           You scored <span className="font-black text-gold-400">{score}</span> out of {total} ({pct}%)
         </div>
@@ -356,14 +356,14 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
           <button
             type="button"
             onClick={restart}
-            className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-black uppercase tracking-widest"
+            className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-black"
           >
             <RotateCcw size={14} /> Play again
           </button>
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-2 rounded-xl border border-iron-800 bg-soot-900/70 px-5 py-3 text-xs font-black uppercase tracking-widest text-ash-200 hover:bg-iron-800/40"
+            className="inline-flex items-center gap-2 rounded-xl border border-iron-800 bg-soot-900/70 px-5 py-3 text-xs font-black text-ash-200 hover:bg-iron-800/40"
           >
             <ArrowLeft size={14} /> Back to quizzes
           </button>
@@ -392,23 +392,23 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
         <button
           type="button"
           onClick={onExit}
-          className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+          className="inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
         >
           <ArrowLeft size={14} /> Quit
         </button>
-        <div className="text-xs font-black uppercase tracking-widest text-ash-600">
+        <div className="text-xs font-black text-ash-600">
           Question {index + 1} of {total} · Score {score}
         </div>
       </div>
 
       {question.reference && question.kind !== 'mc' && question.kind !== 'tf' && (
-        <div className="mb-2 text-sm font-black uppercase tracking-widest text-gold-400">{question.reference}</div>
+        <div className="mb-2 text-sm font-black text-gold-400">{question.reference}</div>
       )}
       {(question.kind === 'mc' || question.kind === 'tf') && (
-        <div className="mb-5 text-xl font-bold leading-relaxed text-white">{question.prompt}</div>
+        <div className="mb-5 text-xl font-bold leading-relaxed text-ash-200">{question.prompt}</div>
       )}
       {question.kind === 'builder' && (
-        <div className="mb-5 text-xl font-bold leading-relaxed text-white">Put the verse back in order.</div>
+        <div className="mb-5 text-xl font-bold leading-relaxed text-ash-200">Put the verse back in order.</div>
       )}
 
       {question.kind === 'mc' && (
@@ -444,7 +444,7 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
               type="button"
               onClick={() => submit(value)}
               disabled={answered}
-              className={`rounded-xl border py-4 text-sm font-black uppercase tracking-widest transition-colors disabled:cursor-default ${optionClass(
+              className={`rounded-xl border py-4 text-sm font-black transition-colors disabled:cursor-default ${optionClass(
                 answer === value,
                 value === question.isTrue,
               )}`}
@@ -473,7 +473,7 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
           }`}
         >
           <div
-            className={`text-xs font-black uppercase tracking-widest ${
+            className={`text-xs font-black ${
               gotItRight ? 'text-green-300' : 'text-red-300'
             }`}
           >
@@ -484,7 +484,7 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
             <div className="mt-2 text-sm text-ash-300">{question.explanation}</div>
           )}
           {question.reference && (
-            <div className="mt-1 text-xs font-black uppercase tracking-widest text-gold-400">
+            <div className="mt-1 text-xs font-black text-gold-400">
               {question.reference}
             </div>
           )}
@@ -492,7 +492,7 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
           <button
             type="button"
             onClick={next}
-            className="btn-primary mt-4 w-full rounded-xl py-3 text-sm font-black uppercase tracking-widest"
+            className="btn-primary mt-4 w-full rounded-xl py-3 text-sm font-black"
           >
             {index + 1 >= total ? 'See results' : 'Next question'}
           </button>

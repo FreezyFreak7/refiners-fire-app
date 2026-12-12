@@ -44,7 +44,7 @@ const ClaimUsername: React.FC<{ uid: string }> = ({ uid }) => {
         <button
           type="submit"
           disabled={saving || !name.trim()}
-          className="btn-primary px-4 py-2.5 font-display text-xs font-semibold uppercase tracking-forge disabled:opacity-50"
+          className="btn-primary px-4 py-2.5 font-display text-xs font-semibold disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Post'}
         </button>

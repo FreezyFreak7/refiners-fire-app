@@ -27,7 +27,7 @@ const LaunchAnimation: React.FC<LaunchAnimationProps> = ({ onComplete }) => {
 
   return (
     <div
-      className="rf-launch fixed inset-0 z-[100] flex flex-col items-center justify-center bg-soot-950 bg-[radial-gradient(55%_45%_at_50%_0%,rgba(255,176,106,0.16),rgba(8,7,10,0)_60%),radial-gradient(75%_60%_at_50%_100%,rgba(232,84,15,0.30),rgba(8,7,10,0)_78%)]"
+      className="rf-launch fixed inset-0 z-[100] flex flex-col items-center justify-center bg-soot-950"
       onClick={finish}
       role="button"
       tabIndex={0}
@@ -52,7 +52,7 @@ const LaunchAnimation: React.FC<LaunchAnimationProps> = ({ onComplete }) => {
         A dramatic Bible challenge, forged in Revelation.
       </p>
 
-      <div className="rf-launch-tagline absolute bottom-10 font-display text-xs font-semibold uppercase tracking-forge text-ash-600">
+      <div className="rf-launch-tagline absolute bottom-10 font-display text-xs font-semibold text-ash-600">
         Tap to skip
       </div>
     </div>

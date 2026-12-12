@@ -17,7 +17,7 @@ const QuizPlayScreen: React.FC<QuizPlayScreenProps> = ({ quiz, byline, onExit })
       <button
         type="button"
         onClick={onExit}
-        className="inline-flex items-center gap-2 border border-iron-800 bg-soot-900/70 px-4 py-2 font-display text-sm font-semibold uppercase tracking-forge text-ash-300 hover:bg-iron-800/40"
+        className="inline-flex items-center gap-2 border border-iron-800 bg-soot-900/70 px-4 py-2 font-display text-sm font-semibold text-ash-300 hover:bg-iron-800/40"
       >
         <ArrowLeft size={16} /> Leave
       </button>

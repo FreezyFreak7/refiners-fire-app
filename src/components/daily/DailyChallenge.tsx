@@ -149,7 +149,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
       <Shell onBack={onBack}>
         <div className="flex flex-col items-center justify-center gap-4 py-20">
           <Loader2 size={22} className="animate-spin text-forge-400" />
-          <div className="struck animate-pulse text-3xl text-white">Preparing today’s challenge</div>
+          <div className="struck animate-pulse text-3xl text-ash-200">Preparing today’s challenge</div>
         </div>
       </Shell>
     );
@@ -173,7 +173,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
           <button
             type="button"
             onClick={() => startQuestion(0)}
-            className="btn-primary mt-6 inline-flex items-center gap-2 px-8 py-3.5 font-display text-base font-semibold uppercase tracking-forge"
+            className="btn-primary mt-6 inline-flex items-center gap-2 px-8 py-3.5 font-display text-base font-semibold"
           >
             Begin
           </button>
@@ -204,7 +204,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
           {newStreak !== null && (
             <div className="mt-3 inline-flex items-center gap-2 border border-forge-500/50 bg-forge-700/15 px-4 py-1.5">
               <Flame size={16} className="text-forge-400" />
-              <span className="font-display text-sm font-semibold uppercase tracking-forge text-ash-200">
+              <span className="font-display text-sm font-semibold text-ash-200">
                 {newStreak}-day streak
               </span>
             </div>
@@ -228,7 +228,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
             <button
               type="button"
               onClick={onOpenAuth}
-              className="btn-primary mt-4 inline-flex items-center gap-2 px-5 py-2.5 font-display text-xs font-semibold uppercase tracking-forge"
+              className="btn-primary mt-4 inline-flex items-center gap-2 px-5 py-2.5 font-display text-xs font-semibold"
             >
               Sign in to post your score
             </button>
@@ -263,7 +263,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
   return (
     <Shell onBack={onBack}>
       <div className="plate p-6">
-        <div className="mb-3 flex items-center justify-between text-sm font-black uppercase tracking-widest text-ash-500">
+        <div className="mb-3 flex items-center justify-between text-sm font-black text-ash-500">
           <span>Question {index + 1} / {questions.length}</span>
           <span>Score {score}</span>
         </div>
@@ -275,10 +275,10 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
           />
         </div>
 
-        <div className="mb-2 text-sm font-black uppercase tracking-widest text-gold-400">
+        <div className="mb-2 text-sm font-black text-gold-400">
           {question!.reference}
         </div>
-        <div className="mb-6 text-xl font-bold leading-relaxed text-white">{question!.prompt}</div>
+        <div className="mb-6 text-xl font-bold leading-relaxed text-ash-200">{question!.prompt}</div>
 
         <div className="space-y-2.5">
           {question!.options.map((option, i) => (
@@ -298,7 +298,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
           <button
             type="button"
             onClick={next}
-            className="btn-primary mt-5 w-full py-3 font-display text-sm font-semibold uppercase tracking-forge"
+            className="btn-primary mt-5 w-full py-3 font-display text-sm font-semibold"
           >
             {index + 1 >= questions.length ? 'See results' : 'Next'}
           </button>
@@ -314,7 +314,7 @@ const Shell: React.FC<{ onBack: () => void; children: React.ReactNode }> = ({ on
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 border border-iron-800 bg-soot-900/70 px-4 py-2 font-display text-sm font-semibold uppercase tracking-forge text-ash-300 hover:bg-iron-800/40"
+        className="inline-flex items-center gap-2 border border-iron-800 bg-soot-900/70 px-4 py-2 font-display text-sm font-semibold text-ash-300 hover:bg-iron-800/40"
       >
         <ArrowLeft size={16} /> Menu
       </button>

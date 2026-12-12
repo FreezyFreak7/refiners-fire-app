@@ -45,7 +45,7 @@ const KIND_CHIP: Record<QuizQuestion['kind'], string> = {
 };
 
 const fieldClass =
-  'w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-white outline-none focus:border-gold-500/60';
+  'w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60';
 
 const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -114,7 +114,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
   const renderMultipleChoice = (q: MultipleChoiceQuestion) => (
     <div className="space-y-3">
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">
+        <label className="mb-1 block text-xs font-bold text-ash-500">
           Answers — tap the circle to mark the correct one
         </label>
 
@@ -172,7 +172,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
           <button
             type="button"
             onClick={() => update(q.id, { options: [...q.options, ''] } as Partial<QuizQuestion>)}
-            className="mt-2 inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+            className="mt-2 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
           >
             <Plus size={12} /> Add answer
           </button>
@@ -183,7 +183,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
 
   const renderTrueFalse = (q: TrueFalseQuestion) => (
     <div>
-      <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">
+      <label className="mb-1 block text-xs font-bold text-ash-500">
         Is this statement true or false?
       </label>
       <div className="grid grid-cols-2 gap-2">
@@ -192,7 +192,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
             key={String(value)}
             type="button"
             onClick={() => update(q.id, { isTrue: value } as Partial<QuizQuestion>)}
-            className={`rounded-xl border py-3 text-sm font-black uppercase tracking-widest transition-colors ${
+            className={`rounded-xl border py-3 text-sm font-black transition-colors ${
               q.isTrue === value
                 ? 'border-green-400/60 bg-green-500/15 text-green-300'
                 : 'border-iron-800 bg-soot-900/70 text-ash-500 hover:bg-iron-800/40'
@@ -210,7 +210,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
     const chosen = new Set(blankIndexes);
     return (
       <div>
-        <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">
+        <label className="mb-1 block text-xs font-bold text-ash-500">
           Tap words to blank them ({blankIndexes.length} selected)
         </label>
         <div className="flex flex-wrap gap-1.5 rounded-xl border border-iron-800 bg-soot-950/40 p-3 leading-relaxed">
@@ -224,7 +224,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                 onClick={() => onToggle(i)}
                 className={`rounded px-1.5 py-0.5 text-sm transition-colors ${
                   chosen.has(i)
-                    ? 'bg-gold-600 font-bold text-soot-950'
+                    ? 'bg-gold-600 font-bold text-ash-200'
                     : blankable
                       ? 'text-ash-200 hover:bg-iron-800/60'
                       : 'text-ash-600'
@@ -243,7 +243,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
     <button
       type="button"
       onClick={() => setVersePickerFor({ kind, replaceId: id })}
-      className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+      className="inline-flex items-center gap-2 text-xs font-black text-ash-500 hover:text-gold-400"
     >
       <RefreshCw size={12} /> Change verse
     </button>
@@ -252,13 +252,13 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
   // One-click auto-fill: blank more or fewer words by difficulty.
   const autoFillRow = (onPick: (d: BlankDifficulty) => void) => (
     <div className="flex items-center gap-2">
-      <span className="text-xs font-bold uppercase tracking-widest text-ash-500">Auto-fill</span>
+      <span className="text-xs font-bold text-ash-500">Auto-fill</span>
       {AUTO_LEVELS.map(({ key, label }) => (
         <button
           key={key}
           type="button"
           onClick={() => onPick(key)}
-          className="rounded-lg border border-iron-800 bg-soot-900/70 px-3 py-1.5 text-xs font-black uppercase tracking-widest text-ash-300 hover:border-gold-500/40 hover:text-gold-400"
+          className="rounded-lg border border-iron-800 bg-soot-900/70 px-3 py-1.5 text-xs font-black text-ash-300 hover:border-gold-500/40 hover:text-gold-400"
         >
           {label}
         </button>
@@ -271,7 +271,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
       {autoFillRow((d) => update(q.id, autoFillBlanks(q, d)))}
       {wordChooser(q.verseText, q.blankIndexes, (i) => update(q.id, toggleBlanksWord(q, i)))}
       <div className="rounded-xl border border-iron-800 bg-soot-950/40 p-3">
-        <div className="mb-2 text-xs font-bold uppercase tracking-widest text-ash-500">
+        <div className="mb-2 text-xs font-bold text-ash-500">
           Word bank (answers in green)
         </div>
         <div className="flex flex-wrap gap-2">
@@ -301,7 +301,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
       {autoFillRow((d) => update(q.id, autoFillTyped(q, d)))}
       {wordChooser(q.verseText, q.blankIndexes, (i) => update(q.id, toggleTypedWord(q, i)))}
       <div className="rounded-xl border border-iron-800 bg-soot-950/40 p-3">
-        <div className="text-lg text-white">{q.prompt}</div>
+        <div className="text-lg text-ash-200">{q.prompt}</div>
         <div className="mt-2 text-xs text-ash-500">
           Players type: <span className="font-bold text-green-300">{q.answers.join(', ')}</span>
         </div>
@@ -313,7 +313,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
   const renderBuilder = (q: VerseBuilderQuestion) => (
     <div className="space-y-3">
       <div className="rounded-xl border border-iron-800 bg-soot-950/40 p-3">
-        <div className="mb-2 text-xs font-bold uppercase tracking-widest text-ash-500">Chunks, in order</div>
+        <div className="mb-2 text-xs font-bold text-ash-500">Chunks, in order</div>
         <div className="flex flex-wrap gap-2">
           {q.chunks.map((chunk, i) => (
             <span key={i} className="rounded-lg border border-iron-800 bg-soot-900/60 px-3 py-1 text-sm text-ash-200">
@@ -326,7 +326,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
       <button
         type="button"
         onClick={() => setVersePickerFor({ kind: 'builder', replaceId: q.id })}
-        className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+        className="inline-flex items-center gap-2 text-xs font-black text-ash-500 hover:text-gold-400"
       >
         <RefreshCw size={12} /> Change verse
       </button>
@@ -382,12 +382,12 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                     className="min-w-0 flex-1 text-left"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-iron-800/40 px-1.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-ash-500">
+                      <span className="rounded bg-iron-800/40 px-1.5 py-0.5 text-[10px] font-black text-ash-500">
                         {KIND_CHIP[q.kind]}
                       </span>
                       <span className="text-xs font-black text-ash-600">#{index + 1}</span>
                       {problem && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-amber-400">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-400">
                           <AlertTriangle size={10} /> {problem}
                         </span>
                       )}
@@ -417,7 +417,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                     {generatedKind(q.kind) ? (
                       <>
                         {q.reference && (
-                          <div className="text-xs font-black uppercase tracking-widest text-gold-400">{q.reference}</div>
+                          <div className="text-xs font-black text-gold-400">{q.reference}</div>
                         )}
                         {q.kind === 'blanks'
                           ? renderBlanks(q)
@@ -428,7 +428,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                     ) : (
                       <>
                         <div>
-                          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">
+                          <label className="mb-1 block text-xs font-bold text-ash-500">
                             {q.kind === 'tf' ? 'Statement' : 'Question'}
                           </label>
                           <textarea
@@ -447,7 +447,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                         {q.kind === 'mc' ? renderMultipleChoice(q) : renderTrueFalse(q as TrueFalseQuestion)}
 
                         <div>
-                          <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">
+                          <label className="mb-1 block text-xs font-bold text-ash-500">
                             Reference (optional)
                           </label>
                           <input
@@ -461,7 +461,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                     )}
 
                     <div>
-                      <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">
+                      <label className="mb-1 block text-xs font-bold text-ash-500">
                         Explanation (optional)
                       </label>
                       <input
@@ -480,40 +480,40 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
       )}
 
       <div className="mt-4">
-        <div className="mb-2 text-xs font-bold uppercase tracking-widest text-ash-500">Add a question</div>
+        <div className="mb-2 text-xs font-bold text-ash-500">Add a question</div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <button
             type="button"
             onClick={() => add('mc')}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black uppercase tracking-widest text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
           >
             <Plus size={16} className="text-gold-400" /> Multiple choice
           </button>
           <button
             type="button"
             onClick={() => add('tf')}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black uppercase tracking-widest text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
           >
             <CircleCheck size={16} className="text-gold-400" /> True / false
           </button>
           <button
             type="button"
             onClick={() => { setGenError(null); setVersePickerFor({ kind: 'blanks' }); }}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black uppercase tracking-widest text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
           >
             <BookOpen size={16} className="text-gold-400" /> Fill blanks
           </button>
           <button
             type="button"
             onClick={() => { setGenError(null); setVersePickerFor({ kind: 'type' }); }}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black uppercase tracking-widest text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
           >
             <Pencil size={16} className="text-gold-400" /> Type the word
           </button>
           <button
             type="button"
             onClick={() => { setGenError(null); setVersePickerFor({ kind: 'builder' }); }}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black uppercase tracking-widest text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
           >
             <ListOrdered size={16} className="text-gold-400" /> Verse builder
           </button>

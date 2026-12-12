@@ -107,7 +107,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
                     </span>
                   );
                 })()}
-                <span className="font-display text-sm font-semibold uppercase tracking-forge text-ash-300 transition-colors group-hover:text-gold-400">
+                <span className="font-display text-sm font-semibold text-ash-300 transition-colors group-hover:text-gold-400">
                   {profile?.username?.trim() || 'Set username'}
                 </span>
               </button>
@@ -116,7 +116,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
                 type="button"
                 onClick={() => onLogout()}
                 aria-label="Log out"
-                className="inline-flex items-center gap-2 border border-iron-700 px-3 py-2 font-display text-xs font-semibold uppercase tracking-forge leading-none text-ash-300 transition-colors hover:border-ember-500 hover:text-ember-400"
+                className="inline-flex items-center gap-2 border border-iron-700 px-3 py-2 font-display text-xs font-semibold leading-none text-ash-300 transition-colors hover:border-ember-500 hover:text-ember-400"
               >
                 <LogOut size={15} />
               </button>
@@ -126,7 +126,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
               <button
                 type="button"
                 onClick={onOpenProfile}
-                className="inline-flex items-center gap-2 border border-transparent px-4 py-2 font-display text-xs font-semibold uppercase tracking-forge leading-none text-ash-500 transition-colors hover:border-iron-700 hover:text-ember-400"
+                className="inline-flex items-center gap-2 border border-transparent px-4 py-2 font-display text-xs font-semibold leading-none text-ash-500 transition-colors hover:border-iron-700 hover:text-ember-400"
               >
                 <User size={15} />
                 Profile
@@ -134,7 +134,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
               <button
                 type="button"
                 onClick={() => onOpenAuth('login')}
-                className="inline-flex items-center gap-2 border border-iron-700 px-4 py-2 font-display text-xs font-semibold uppercase tracking-forge leading-none text-ash-300 transition-colors hover:border-ember-500 hover:text-ember-400"
+                className="inline-flex items-center gap-2 border border-iron-700 px-4 py-2 font-display text-xs font-semibold leading-none text-ash-300 transition-colors hover:border-ember-500 hover:text-ember-400"
               >
                 <LogIn size={15} />
                 Login
@@ -149,7 +149,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
               <img
                 src="https://images.squarespace-cdn.com/content/63ceec1f6db7d32cd45a7e8f/37b4821c-9b93-4e5c-beb3-943f7f6d02c9/output-onlinegiftools+%282%29.gif?content-type=image%2Fgif"
                 alt=""
-                className="h-14 w-14 object-contain drop-shadow-[0_0_24px_rgba(255,107,31,0.45)]"
+                className="h-14 w-14 object-contain"
               />
             </div>
 
@@ -175,7 +175,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
             <Radio size={22} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-lg font-semibold uppercase tracking-forge text-ash-200">Live Group Study</span>
+            <span className="block font-display text-lg font-semibold text-ash-200">Live Group Study</span>
             <span className="block text-xs text-ash-500">Host a room or join with a code. Class Quizzes live here.</span>
           </span>
           <ChevronRight size={18} className="shrink-0 text-ember-400" />
@@ -192,7 +192,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
               <Swords size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-display text-base font-semibold uppercase tracking-forge text-ash-200">
+              <span className="block font-display text-base font-semibold text-ash-200">
                 Daily Challenge
               </span>
               {streak > 0 ? (
@@ -214,7 +214,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
               <Flame size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-display text-base font-semibold uppercase tracking-forge text-ash-200">
+              <span className="block font-display text-base font-semibold text-ash-200">
                 The Furnace
               </span>
               <span className="block text-xs text-ash-500">Survival. How far can you endure?</span>
@@ -251,7 +251,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
                     <span className={active ? 'text-ember-400' : 'text-ash-600'}>{item.icon}</span>
                     <span>
                       <span
-                        className={`block font-display text-lg font-semibold uppercase tracking-forge ${
+                        className={`block font-display text-lg font-semibold ${
                           active ? 'text-ash-200' : 'text-ash-400'
                         }`}
                       >
@@ -288,7 +288,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
             <ScrollText size={18} />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-display text-base font-semibold uppercase tracking-forge text-ash-300">My Quizzes</span>
+            <span className="block font-display text-base font-semibold text-ash-300">My Quizzes</span>
             <span className="block text-xs text-ash-600">Build your own quizzes and share them with a link. Needs an account.</span>
           </span>
           <ChevronRight size={18} className="shrink-0 text-iron-600 transition-colors group-hover:text-ember-400" />
@@ -299,7 +299,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
           <button
             type="button"
             onClick={() => setPanel('how')}
-            className="inline-flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-forge text-ash-600 transition-colors hover:text-ember-400"
+            className="inline-flex items-center gap-2 font-display text-xs font-semibold text-ash-600 transition-colors hover:text-ember-400"
           >
             <Trophy size={14} /> How to play
           </button>
@@ -307,7 +307,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
           <button
             type="button"
             onClick={() => setPanel('credits')}
-            className="inline-flex items-center gap-2 font-display text-xs font-semibold uppercase tracking-forge text-ash-600 transition-colors hover:text-ember-400"
+            className="inline-flex items-center gap-2 font-display text-xs font-semibold text-ash-600 transition-colors hover:text-ember-400"
           >
             <Flame size={14} /> Credits
           </button>
@@ -339,7 +339,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
                     href="https://buymeacoffee.com/playrefinersfire"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-primary inline-flex items-center gap-2 px-5 py-3 font-display text-xs font-semibold uppercase tracking-forge"
+                    className="btn-primary inline-flex items-center gap-2 px-5 py-3 font-display text-xs font-semibold"
                   >
                     <Coffee size={15} /> Buy me a coffee
                   </a>
@@ -360,7 +360,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
                 <button
                   type="button"
                   onClick={() => setPanel(null)}
-                  className="border border-iron-700 px-4 py-2 font-display text-xs font-semibold uppercase tracking-forge text-ash-400 transition-colors hover:border-ember-500 hover:text-ember-400"
+                  className="border border-iron-700 px-4 py-2 font-display text-xs font-semibold text-ash-400 transition-colors hover:border-ember-500 hover:text-ember-400"
                 >
                   Close
                 </button>

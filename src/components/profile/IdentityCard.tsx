@@ -117,7 +117,7 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
                     if (e.key === 'Enter') commitName();
                     if (e.key === 'Escape') setEditingName(false);
                   }}
-                  className="min-w-0 flex-1 rounded-md border border-iron-700 bg-soot-950/60 px-3 py-2 font-display text-lg text-white outline-none focus:border-gold-500/60"
+                  className="min-w-0 flex-1 rounded-md border border-iron-700 bg-soot-950/60 px-3 py-2 font-display text-lg text-ash-200 outline-none focus:border-gold-500/60"
                   placeholder="Choose a username"
                 />
                 <button
@@ -150,7 +150,7 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
                 onClick={() => setEditingName(true)}
                 className="group flex items-center gap-2 text-left"
               >
-                <span className="font-display text-2xl font-semibold uppercase tracking-forge text-ash-200">
+                <span className="font-display text-2xl font-semibold text-ash-200">
                   {username || <span className="text-ash-500">Set a username</span>}
                 </span>
                 <Pencil

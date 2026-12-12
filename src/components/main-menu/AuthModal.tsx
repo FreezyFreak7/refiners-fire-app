@@ -109,7 +109,7 @@ const AuthModal: React.FC<AuthModalProps> = ({
 
       <div className="relative w-full max-w-md rounded-2xl border border-gold-500/30 bg-soot-900/90 shadow-2xl">
         <div className="flex items-center justify-between border-b border-iron-800 p-4">
-          <div className="text-sm font-bold tracking-widest text-ash-200">ACCOUNT</div>
+          <div className="text-sm font-bold text-ash-200">ACCOUNT</div>
           <button
             type="button"
             onClick={onClose}
@@ -149,24 +149,24 @@ const AuthModal: React.FC<AuthModalProps> = ({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">Email</label>
+              <label className="mb-1 block text-xs font-bold text-ash-500">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-white outline-none focus:border-gold-500/60"
+                className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
                 placeholder="you@email.com"
                 autoComplete="email"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">Password</label>
+              <label className="mb-1 block text-xs font-bold text-ash-500">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-white outline-none focus:border-gold-500/60"
+                className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
                 placeholder="••••••••"
                 autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
               />
@@ -174,12 +174,12 @@ const AuthModal: React.FC<AuthModalProps> = ({
 
             {tab === 'register' && (
               <div>
-                <label className="mb-1 block text-xs font-bold uppercase tracking-widest text-ash-500">Confirm Password</label>
+                <label className="mb-1 block text-xs font-bold text-ash-500">Confirm Password</label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-white outline-none focus:border-gold-500/60"
+                  className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
                   placeholder="••••••••"
                   autoComplete="new-password"
                 />
@@ -203,7 +203,7 @@ const AuthModal: React.FC<AuthModalProps> = ({
 
           <div className="my-4 flex items-center gap-3">
             <div className="h-px flex-1 bg-iron-800/60" />
-            <span className="text-xs font-bold tracking-widest text-ash-600">OR</span>
+            <span className="text-xs font-bold text-ash-600">OR</span>
             <div className="h-px flex-1 bg-iron-800/60" />
           </div>
 

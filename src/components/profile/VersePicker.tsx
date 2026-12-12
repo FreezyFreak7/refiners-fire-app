@@ -96,7 +96,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
         className="flex items-start gap-3 rounded-xl border border-iron-800/60 bg-soot-900/50 p-3"
       >
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-black uppercase tracking-widest text-gold-400">
+          <div className="text-xs font-black text-gold-400">
             {formatRef(verse)}
           </div>
           <div className="mt-1 text-sm text-ash-300">{verse.text}</div>
@@ -126,7 +126,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
 
       <div className="relative flex h-[80vh] w-full max-w-3xl flex-col rounded-2xl border border-gold-500/30 bg-soot-900/90 shadow-2xl ">
         <div className="flex items-center justify-between border-b border-iron-800 p-4">
-          <div className="text-sm font-black tracking-widest text-ash-200">
+          <div className="text-sm font-black text-ash-200">
             {title.toUpperCase()}
           </div>
           <button
@@ -148,7 +148,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder="Search “John 3:16” or “living water”"
-              className="w-full rounded-xl border border-iron-800 bg-soot-950/60 py-3 pl-9 pr-3 text-white outline-none focus:border-gold-500/60"
+              className="w-full rounded-xl border border-iron-800 bg-soot-950/60 py-3 pl-9 pr-3 text-ash-200 outline-none focus:border-gold-500/60"
             />
           </div>
         </div>
@@ -199,11 +199,11 @@ const VersePicker: React.FC<VersePickerProps> = ({
               <button
                 type="button"
                 onClick={() => setBook(null)}
-                className="mb-3 inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+                className="mb-3 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
               >
                 <ChevronLeft size={14} /> Books
               </button>
-              <div className="mb-3 text-lg font-black text-white">{book}</div>
+              <div className="mb-3 text-lg font-black text-ash-200">{book}</div>
               <div className="grid grid-cols-6 gap-2 sm:grid-cols-8">
                 {listChapters(bible, book).map((n) => (
                   <button
@@ -224,11 +224,11 @@ const VersePicker: React.FC<VersePickerProps> = ({
               <button
                 type="button"
                 onClick={() => setChapter(null)}
-                className="mb-3 inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+                className="mb-3 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
               >
                 <ChevronLeft size={14} /> {book}
               </button>
-              <div className="mb-3 text-lg font-black text-white">
+              <div className="mb-3 text-lg font-black text-ash-200">
                 {book} {chapter}
               </div>
               <div className="space-y-2">{listVerses(bible, book, chapter).map(renderVerseRow)}</div>
