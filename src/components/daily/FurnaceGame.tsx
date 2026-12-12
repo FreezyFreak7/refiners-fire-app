@@ -133,7 +133,7 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
       <Shell onBack={onBack}>
         <div className="flex flex-col items-center justify-center gap-4 py-20">
           <Flame size={26} className="animate-pulse text-forge-400" />
-          <div className="struck text-3xl text-white">Stoking the furnace</div>
+          <div className="struck text-3xl text-ash-200">Stoking the furnace</div>
         </div>
       </Shell>
     );
@@ -162,7 +162,7 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
               setStreak(0);
               askNext(0);
             }}
-            className="btn-primary mt-6 inline-flex items-center gap-2 px-8 py-3.5 font-display text-base font-semibold uppercase tracking-forge"
+            className="btn-primary mt-6 inline-flex items-center gap-2 px-8 py-3.5 font-display text-base font-semibold"
           >
             Enter the Furnace
           </button>
@@ -192,7 +192,7 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
           {newStreak !== null && (
             <div className="mt-3 inline-flex items-center gap-2 border border-forge-500/50 bg-forge-700/15 px-4 py-1.5">
               <Flame size={16} className="text-forge-400" />
-              <span className="font-display text-sm font-semibold uppercase tracking-forge text-ash-200">
+              <span className="font-display text-sm font-semibold text-ash-200">
                 {newStreak}-day streak
               </span>
             </div>
@@ -216,7 +216,7 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
             <button
               type="button"
               onClick={onOpenAuth}
-              className="btn-primary mt-4 inline-flex items-center gap-2 px-5 py-2.5 font-display text-xs font-semibold uppercase tracking-forge"
+              className="btn-primary mt-4 inline-flex items-center gap-2 px-5 py-2.5 font-display text-xs font-semibold"
             >
               Sign in to post your run
             </button>
@@ -231,7 +231,7 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
               setStreak(0);
               askNext(0);
             }}
-            className="mt-5 block w-full border border-iron-700 py-3 font-display text-sm font-semibold uppercase tracking-forge text-ash-300 hover:border-forge-400 hover:text-forge-400"
+            className="mt-5 block w-full border border-iron-700 py-3 font-display text-sm font-semibold text-ash-300 hover:border-forge-400 hover:text-forge-400"
           >
             Try again
           </button>
@@ -275,7 +275,7 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
               />
             ))}
           </div>
-          <div className="font-display text-sm font-bold uppercase tracking-forge text-ash-300">
+          <div className="font-display text-sm font-bold text-ash-300">
             Streak <span className="text-forge-400">{streak}</span>
           </div>
         </div>
@@ -287,10 +287,10 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
           />
         </div>
 
-        <div className="mb-2 text-sm font-black uppercase tracking-widest text-gold-400">
+        <div className="mb-2 text-sm font-black text-gold-400">
           {question!.reference}
         </div>
-        <div className="mb-6 text-xl font-bold leading-relaxed text-white">{question!.prompt}</div>
+        <div className="mb-6 text-xl font-bold leading-relaxed text-ash-200">{question!.prompt}</div>
 
         <div className="space-y-2.5">
           {question!.options.map((option, i) => (
@@ -310,7 +310,7 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
           <button
             type="button"
             onClick={proceed}
-            className="btn-primary mt-5 w-full py-3 font-display text-sm font-semibold uppercase tracking-forge"
+            className="btn-primary mt-5 w-full py-3 font-display text-sm font-semibold"
           >
             {picked !== null && question?.correctIndex === picked
               ? 'Next'
@@ -330,7 +330,7 @@ const Shell: React.FC<{ onBack: () => void; children: React.ReactNode }> = ({ on
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-2 border border-iron-800 bg-soot-900/70 px-4 py-2 font-display text-sm font-semibold uppercase tracking-forge text-ash-300 hover:bg-iron-800/40"
+        className="inline-flex items-center gap-2 border border-iron-800 bg-soot-900/70 px-4 py-2 font-display text-sm font-semibold text-ash-300 hover:bg-iron-800/40"
       >
         <ArrowLeft size={16} /> Menu
       </button>

@@ -294,7 +294,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
 
   const feedbackLabel = feedback === 'correct' ? 'Correct' : feedback === 'incorrect' ? 'Wrong' : null;
   const spContinueButton = feedback === 'incorrect' ? (
-    <div className="mb-6"><button type="button" onClick={() => continueAfterMiss()} className="btn-primary rounded-2xl px-6 py-3 text-sm font-black uppercase tracking-[0.2em]">Continue <span className="ml-1 text-[10px] opacity-70">↵ Enter</span></button></div>
+    <div className="mb-6"><button type="button" onClick={() => continueAfterMiss()} className="btn-primary rounded-2xl px-6 py-3 text-sm font-black">Continue <span className="ml-1 text-[10px] opacity-70">↵ Enter</span></button></div>
   ) : null;
 
   // --- MULTIPLAYER LOGIC ---
@@ -765,10 +765,10 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
   const renderLobby = () => (
     <div className="w-full max-w-lg rounded-3xl border border-gold-500/25 bg-soot-900/60 p-2 text-center shadow-2xl ">
       <div className="rounded-[1.75rem] border border-iron-800/60 bg-gradient-to-b from-gold-700/12 via-soot-950/50 to-soot-900/80 p-8 space-y-6">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-gold-400/30 bg-gold-500/15 text-gold-400 shadow-[0_20px_60px_-20px_rgba(249,115,22,0.55)]"><Users size={32} /></div>
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-gold-400/30 bg-gold-500/15 text-gold-400"><Users size={32} /></div>
         <div className="space-y-2">
-          <div className="text-xs font-mono uppercase tracking-[0.35em] text-gold-400">Live Group Study</div>
-          <h2 className="text-3xl font-black text-white">Play Together In Real Time</h2>
+          <div className="text-xs font-mono text-gold-400">Live Group Study</div>
+          <h2 className="text-3xl font-black text-ash-200">Play Together In Real Time</h2>
         </div>
 
         {/* Step 1 — decide whether you're hosting or joining, before asking for anything. */}
@@ -776,8 +776,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
           <>
             <p className="text-sm text-ash-500">Start a new room for your group, or join one with a code.</p>
             <div className="grid gap-4">
-              <button onClick={() => setLobbyChoice('host')} className="btn-primary flex items-center justify-center gap-2 rounded-2xl p-5 font-black uppercase tracking-[0.2em]"><Radio size={18} /> Host a Game</button>
-              <button onClick={() => setLobbyChoice('join')} className="flex items-center justify-center gap-2 rounded-2xl border border-gold-500/30 bg-gold-700/20 p-5 font-black uppercase tracking-[0.2em] text-white transition-colors hover:bg-gold-700/25"><ArrowRight size={18} /> Join a Game</button>
+              <button onClick={() => setLobbyChoice('host')} className="btn-primary flex items-center justify-center gap-2 rounded-2xl p-5 font-black"><Radio size={18} /> Host a Game</button>
+              <button onClick={() => setLobbyChoice('join')} className="flex items-center justify-center gap-2 rounded-2xl border border-gold-500/30 bg-gold-700/20 p-5 font-black text-ash-200 transition-colors hover:bg-gold-700/25"><ArrowRight size={18} /> Join a Game</button>
             </div>
           </>
         )}
@@ -786,8 +786,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
         {lobbyChoice === 'host' && (
           <>
             <p className="text-sm text-ash-500">Enter your name to open a room. You'll get a code to share with your group.</p>
-            <input type="text" placeholder="Your Name" value={playerName} autoFocus onChange={e => setPlayerName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && playerName) createSession(); }} className="w-full rounded-2xl border border-gold-500/20 bg-soot-900/70 p-4 text-center text-white outline-none transition-colors focus:border-gold-400" />
-            <button onClick={createSession} disabled={!playerName || mpBusy !== null} className="btn-primary w-full rounded-2xl p-4 font-black uppercase tracking-[0.2em] disabled:opacity-50">{mpBusy === 'create' ? 'Creating…' : 'Create Room'}</button>
+            <input type="text" placeholder="Your Name" value={playerName} autoFocus onChange={e => setPlayerName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && playerName) createSession(); }} className="w-full rounded-2xl border border-gold-500/20 bg-soot-900/70 p-4 text-center text-ash-200 outline-none transition-colors focus:border-gold-400" />
+            <button onClick={createSession} disabled={!playerName || mpBusy !== null} className="btn-primary w-full rounded-2xl p-4 font-black disabled:opacity-50">{mpBusy === 'create' ? 'Creating…' : 'Create Room'}</button>
           </>
         )}
 
@@ -795,9 +795,9 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
         {lobbyChoice === 'join' && (
           <>
             <p className="text-sm text-ash-500">Enter your name and the 4-letter code from your host.</p>
-            <input type="text" placeholder="Your Name" value={playerName} autoFocus onChange={e => setPlayerName(e.target.value)} className="w-full rounded-2xl border border-gold-500/20 bg-soot-900/70 p-4 text-center text-white outline-none transition-colors focus:border-gold-400" />
-            <input type="text" placeholder="CODE" value={roomCode} onChange={e => setRoomCode(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === 'Enter' && playerName && roomCode.length === 4) joinSession(); }} className="w-full rounded-2xl border border-gold-500/20 bg-neutral-950 p-4 text-center uppercase tracking-[0.45em] text-white outline-none focus:border-gold-400" maxLength={4} />
-            <button onClick={joinSession} disabled={!playerName || roomCode.length !== 4 || mpBusy !== null} className="w-full rounded-2xl border border-gold-500/30 bg-gold-700/20 p-4 font-black uppercase tracking-[0.2em] text-white transition-colors hover:bg-gold-700/25 disabled:opacity-50">{mpBusy === 'join' ? 'Joining…' : 'Join Room'}</button>
+            <input type="text" placeholder="Your Name" value={playerName} autoFocus onChange={e => setPlayerName(e.target.value)} className="w-full rounded-2xl border border-gold-500/20 bg-soot-900/70 p-4 text-center text-ash-200 outline-none transition-colors focus:border-gold-400" />
+            <input type="text" placeholder="CODE" value={roomCode} onChange={e => setRoomCode(e.target.value.toUpperCase())} onKeyDown={(e) => { if (e.key === 'Enter' && playerName && roomCode.length === 4) joinSession(); }} className="w-full rounded-2xl border border-gold-500/20 bg-neutral-950 p-4 text-center text-ash-200 outline-none focus:border-gold-400" maxLength={4} />
+            <button onClick={joinSession} disabled={!playerName || roomCode.length !== 4 || mpBusy !== null} className="w-full rounded-2xl border border-gold-500/30 bg-gold-700/20 p-4 font-black text-ash-200 transition-colors hover:bg-gold-700/25 disabled:opacity-50">{mpBusy === 'join' ? 'Joining…' : 'Join Room'}</button>
           </>
         )}
 
@@ -808,7 +808,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
             if (lobbyChoice !== 'menu') { setLobbyChoice('menu'); return; }
             if (lobbyReturnToMainMenu) onBack(); else setAppState('actSelect');
           }}
-          className="text-sm text-ash-600 transition-colors hover:text-white"
+          className="text-sm text-ash-600 transition-colors hover:text-ash-200"
         >
           {lobbyChoice === 'menu' ? 'Cancel' : 'Back'}
         </button>
@@ -817,14 +817,14 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
   );
 
   const renderMultiplayerRoom = () => {
-    if (!roomData) return <div className="text-white">Loading Room...</div>;
+    if (!roomData) return <div className="text-ash-200">Loading Room...</div>;
     if (roomData.status === 'waiting') {
       return (
         <div className="w-full max-w-4xl rounded-3xl border border-gold-500/25 bg-soot-900/60 p-2 text-center shadow-2xl ">
           <div className="rounded-[1.75rem] border border-iron-800/60 bg-gradient-to-b from-gold-700/12 via-soot-950/50 to-soot-900/80 p-8 space-y-6">
-            <div className="bg-soot-900/70 p-4 rounded-2xl inline-block border border-gold-500/30"><div className="text-xs text-gold-400 font-mono">ROOM CODE</div><div className="text-4xl font-black text-white tracking-widest">{roomCode}</div></div>
-            <div><button onClick={shareRoomLink} className="rounded-full border border-gold-500/30 bg-gold-700/20 px-5 py-2 text-sm font-black uppercase tracking-[0.2em] text-white transition-colors hover:bg-gold-700/25">{linkCopied ? 'Link copied!' : 'Share invite link'}</button></div>
-            <div className="space-y-2"><h3 className="text-ash-500 text-sm uppercase tracking-widest">Players Joined</h3><div className="flex flex-wrap gap-2 justify-center">{(Object.values(roomData.players || {}) as any[]).map((p: any, i: any) => (<span key={i} className="px-3 py-1 rounded-full border border-iron-800 bg-soot-900/50 text-white text-sm">{p.name}</span>))}</div></div>
+            <div className="bg-soot-900/70 p-4 rounded-2xl inline-block border border-gold-500/30"><div className="text-xs text-gold-400 font-mono">ROOM CODE</div><div className="text-4xl font-black text-ash-200">{roomCode}</div></div>
+            <div><button onClick={shareRoomLink} className="rounded-full border border-gold-500/30 bg-gold-700/20 px-5 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-gold-700/25">{linkCopied ? 'Link copied!' : 'Share invite link'}</button></div>
+            <div className="space-y-2"><h3 className="text-ash-500 text-sm">Players Joined</h3><div className="flex flex-wrap gap-2 justify-center">{(Object.values(roomData.players || {}) as any[]).map((p: any, i: any) => (<span key={i} className="px-3 py-1 rounded-full border border-iron-800 bg-soot-900/50 text-ash-200 text-sm">{p.name}</span>))}</div></div>
             {isHost ? (() => {
               const source: RoomSource = roomData.source || 'revelation';
               const isLibrary = source !== 'revelation' && source !== 'quiz' && source !== 'class' && source !== 'exam';
@@ -841,12 +841,12 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
               return (<div className="space-y-4">
               {/* What the room plays: any Bible library, one of the host's quizzes, or Revelation. */}
               <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Content</label>
+                <label className="text-xs text-ash-500 mb-2 block">Content</label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {contentOptions.map((key) => {
                     const active = source === key;
                     return (
-                      <button key={key} type="button" onClick={() => mpSelectSource(key)} className={`rounded-xl border p-3 text-xs font-black uppercase tracking-[0.12em] transition-all ${active ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-iron-800 bg-soot-900/50 text-ash-300 hover:border-gold-500/30'}`}>{ROOM_SOURCE_LABELS[key]}</button>
+                      <button key={key} type="button" onClick={() => mpSelectSource(key)} className={`rounded-xl border p-3 text-xs font-black transition-all ${active ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-iron-800 bg-soot-900/50 text-ash-300 hover:border-gold-500/30'}`}>{ROOM_SOURCE_LABELS[key]}</button>
                     );
                   })}
                 </div>
@@ -854,8 +854,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
 
               {source === 'quiz' && (
                 <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                  <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Select Quiz</label>
-                  <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-white p-3 outline-none" onChange={(e) => mpSelectQuiz(e.target.value)} value={roomData.quizId || ''}>
+                  <label className="text-xs text-ash-500 mb-2 block">Select Quiz</label>
+                  <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-ash-200 p-3 outline-none" onChange={(e) => mpSelectQuiz(e.target.value)} value={roomData.quizId || ''}>
                     {hostableQuizzes.map((q) => <option key={q.id} value={q.id}>{q.name} ({roomPlayableCount(q)})</option>)}
                   </select>
                   {(() => {
@@ -876,8 +876,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                 const builders = picked.questions.filter((q) => q.kind === 'builder').length;
                 return (
                   <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                    <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Select Class Quiz</label>
-                    <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-white p-3 outline-none" onChange={(e) => mpSelectClassQuiz(e.target.value)} value={picked.id}>
+                    <label className="text-xs text-ash-500 mb-2 block">Select Class Quiz</label>
+                    <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-ash-200 p-3 outline-none" onChange={(e) => mpSelectClassQuiz(e.target.value)} value={picked.id}>
                       {CLASS_QUIZZES.map((q) => <option key={q.id} value={q.id}>{q.name} ({q.questions.length})</option>)}
                     </select>
                     <div className="mt-2 text-[11px] text-ash-600">{picked.questions.length - builders} fill in the blanks and {builders} verse builders, in passage order. Verse builders get extra time.</div>
@@ -892,16 +892,16 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                 return (
                   <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4 space-y-4">
                     <div>
-                      <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Exam Mode</label>
+                      <label className="text-xs text-ash-500 mb-2 block">Exam Mode</label>
                       <div className="grid grid-cols-2 gap-2">
                         {(Object.keys(EXAM_MODE_LABELS) as ExamMode[]).map((m) => (
-                          <button key={m} type="button" onClick={() => mpSelectExam({ examMode: m })} className={`rounded-xl border p-3 text-xs font-black uppercase tracking-[0.12em] transition-all ${mode === m ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-iron-800 bg-soot-900/50 text-ash-300 hover:border-gold-500/30'}`}>{EXAM_MODE_LABELS[m]}</button>
+                          <button key={m} type="button" onClick={() => mpSelectExam({ examMode: m })} className={`rounded-xl border p-3 text-xs font-black transition-all ${mode === m ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-iron-800 bg-soot-900/50 text-ash-300 hover:border-gold-500/30'}`}>{EXAM_MODE_LABELS[m]}</button>
                         ))}
                       </div>
                     </div>
                     <div>
-                      <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Questions</label>
-                      <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-white p-3 outline-none" onChange={(e) => mpSelectExam({ examRange: e.target.value })} value={rangeId}>
+                      <label className="text-xs text-ash-500 mb-2 block">Questions</label>
+                      <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-ash-200 p-3 outline-none" onChange={(e) => mpSelectExam({ examRange: e.target.value })} value={rangeId}>
                         {EXAM_RANGES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
                       </select>
                     </div>
@@ -913,13 +913,13 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
               })()}
 
               {source === 'revelation' && (
-                <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4"><label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Select Chapter</label><select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-white p-3 outline-none" onChange={(e) => mpSelectChapter(e.target.value)} value={roomData.chapterId || 'rev1'}>{chapters.map((c: any) => <option key={c.id} value={c.id}>{c.title} ({c.ref})</option>)}</select></div>
+                <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4"><label className="text-xs text-ash-500 mb-2 block">Select Chapter</label><select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-ash-200 p-3 outline-none" onChange={(e) => mpSelectChapter(e.target.value)} value={roomData.chapterId || 'rev1'}>{chapters.map((c: any) => <option key={c.id} value={c.id}>{c.title} ({c.ref})</option>)}</select></div>
               )}
 
               {isLibrary && libraryBooks.length > 1 && (
                 <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                  <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Book</label>
-                  <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-white p-3 outline-none" onChange={(e) => mpSelectBook(e.target.value)} value={pickedBook}>
+                  <label className="text-xs text-ash-500 mb-2 block">Book</label>
+                  <select className="w-full rounded-xl border border-gold-500/20 bg-neutral-950 text-ash-200 p-3 outline-none" onChange={(e) => mpSelectBook(e.target.value)} value={pickedBook}>
                     <option value="">All books in {ROOM_SOURCE_LABELS[source]}</option>
                     {libraryBooks.map((b) => <option key={b} value={b}>{b}</option>)}
                   </select>
@@ -928,12 +928,12 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
 
               {isLibrary && (
                 <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                  <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Game Mode</label>
+                  <label className="text-xs text-ash-500 mb-2 block">Game Mode</label>
                   <div className="grid grid-cols-2 gap-2">
                     {([['blanks', 'Fill Blanks'], ['reference', 'Reference']] as const).map(([key, label]) => {
                       const active = (roomData.libraryMode || 'blanks') === key;
                       return (
-                        <button key={key} type="button" onClick={() => mpSelectLibraryMode(key)} className={`rounded-xl border p-3 text-sm font-black uppercase tracking-[0.12em] transition-all ${active ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-iron-800 bg-soot-900/50 text-ash-300 hover:border-gold-500/30'}`}>{label}</button>
+                        <button key={key} type="button" onClick={() => mpSelectLibraryMode(key)} className={`rounded-xl border p-3 text-sm font-black transition-all ${active ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-iron-800 bg-soot-900/50 text-ash-300 hover:border-gold-500/30'}`}>{label}</button>
                       );
                     })}
                   </div>
@@ -941,13 +941,13 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                 </div>
               )}
               <div className="text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                <label className="text-xs text-ash-500 mb-2 block uppercase tracking-[0.2em]">Answer Speed</label>
+                <label className="text-xs text-ash-500 mb-2 block">Answer Speed</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['slow', 'fast', 'lightning'] as SpeedKey[]).map((key) => {
                     const active = (roomData.speed || 'fast') === key;
                     return (
                       <button key={key} type="button" onClick={() => mpSelectSpeed(key)} className={`flex flex-col items-center gap-1 rounded-xl border p-3 transition-all ${active ? 'border-gold-500/60 bg-gold-500/15 text-gold-300' : 'border-iron-800 bg-soot-900/50 text-ash-300 hover:border-gold-500/30'}`}>
-                        <span className="text-sm font-black uppercase tracking-[0.15em]">{SPEED_SETTINGS[key].label}</span>
+                        <span className="text-sm font-black">{SPEED_SETTINGS[key].label}</span>
                         <span className="text-[10px] text-ash-600">{SPEED_SETTINGS[key].blurb}</span>
                       </button>
                     );
@@ -957,7 +957,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
               </div>
               <div className={`text-left rounded-2xl border border-iron-800 bg-soot-900/50 p-4 ${source === 'quiz' || source === 'class' || source === 'exam' ? 'hidden' : ''}`}>
                 <div className="mb-2 flex items-center justify-between">
-                  <label className="text-xs text-ash-500 uppercase tracking-[0.2em]">Verses to Play</label>
+                  <label className="text-xs text-ash-500">Verses to Play</label>
                   <span className="rounded-lg border border-gold-500/30 bg-gold-700/15 px-3 py-1 text-sm font-black text-gold-300">{sliderValue}</span>
                 </div>
                 <input
@@ -974,8 +974,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                 <div className="mt-1 flex justify-between text-[10px] text-ash-600"><span>1</span><span>{sliderMax}</span></div>
               </div>
               {mpError && <div role="alert" className="rounded-xl border border-red-500/40 bg-red-950/30 p-3 text-sm text-red-200">{mpError}</div>}
-              <button onClick={mpStartGame} className="btn-primary w-full rounded-2xl py-4 font-black uppercase tracking-[0.2em]">Start Game</button></div>);
-            })() : (<div className="space-y-3"><div className="flex items-center justify-center gap-2 text-gold-400 animate-pulse"><Radio size={16} /> Waiting for Host...</div><div className="text-xs text-ash-600 uppercase tracking-[0.2em]">Speed: {SPEED_SETTINGS[(roomData.speed as SpeedKey) || 'fast'].label} · {(() => {
+              <button onClick={mpStartGame} className="btn-primary w-full rounded-2xl py-4 font-black">Start Game</button></div>);
+            })() : (<div className="space-y-3"><div className="flex items-center justify-center gap-2 text-gold-400 animate-pulse"><Radio size={16} /> Waiting for Host...</div><div className="text-xs text-ash-600">Speed: {SPEED_SETTINGS[(roomData.speed as SpeedKey) || 'fast'].label} · {(() => {
               const s: RoomSource = roomData.source || 'revelation';
               if (s === 'quiz') return roomData.quizName || 'Custom quiz';
               if (s === 'class') return (CLASS_QUIZZES.find((q) => q.id === roomData.classQuizId) || CLASS_QUIZZES[0])?.name || 'Class quiz';
@@ -1001,22 +1001,22 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
           <div className="w-full max-w-md rounded-3xl border border-gold-500/25 bg-soot-900/60 p-2 text-center shadow-2xl ">
             <div className="rounded-[1.5rem] border border-iron-800/60 bg-gradient-to-b from-gold-700/12 via-soot-950/50 to-soot-900/80 p-8 space-y-6">
               <div className="space-y-1">
-                <div className="text-xs font-mono uppercase tracking-[0.35em] text-gold-400">Scoreboard</div>
-                <h2 className="text-3xl font-black text-white">Round {idx + 1} of {total}</h2>
+                <div className="text-xs font-mono text-gold-400">Scoreboard</div>
+                <h2 className="text-3xl font-black text-ash-200">Round {idx + 1} of {total}</h2>
               </div>
               <div className="space-y-2">
                 {sorted.map(([pid, p]: any, i: any) => (
                   <div key={pid} className={`flex justify-between items-center p-3 rounded-xl ${pid === user.uid ? 'border border-gold-500/50 bg-gold-500/10' : i === 0 ? 'bg-yellow-500/15 border border-yellow-500/40' : 'border border-iron-800 bg-soot-900/50'}`}>
-                    <div className="flex items-center gap-3"><span className="font-mono font-bold text-ash-500">#{i + 1}</span><span className="font-bold text-white">{p.name}</span></div>
+                    <div className="flex items-center gap-3"><span className="font-mono font-bold text-ash-500">#{i + 1}</span><span className="font-bold text-ash-200">{p.name}</span></div>
                     <div className="flex items-center gap-2">
                       {(p.lastGain || 0) > 0 && <span className="text-[11px] font-black text-green-300">+{p.lastGain}</span>}
-                      <span className="font-mono text-white">{p.score || 0}</span>
+                      <span className="font-mono text-ash-200">{p.score || 0}</span>
                     </div>
                   </div>
                 ))}
               </div>
               {isHost ? (
-                <button onClick={mpNextQuestion} className="btn-primary w-full rounded-2xl py-4 font-black uppercase tracking-[0.2em] flex items-center justify-center gap-2">{isLast ? 'See Final Results' : 'Next Question'} <ArrowRight size={18} /></button>
+                <button onClick={mpNextQuestion} className="btn-primary w-full rounded-2xl py-4 font-black flex items-center justify-center gap-2">{isLast ? 'See Final Results' : 'Next Question'} <ArrowRight size={18} /></button>
               ) : (
                 <div className="flex items-center justify-center gap-2 text-gold-400 animate-pulse text-sm"><Radio size={16} /> Waiting for host…</div>
               )}
@@ -1026,18 +1026,18 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
       }
 
       const currentQ = activeQuestions[idx];
-      if (!currentQ) return <div className="text-white">Loading Question...</div>;
+      if (!currentQ) return <div className="text-ash-200">Loading Question...</div>;
       const answeredCount = players.filter(([, p]: any) => (p?.lastAnswered ?? -1) >= idx).length;
       return (
         <div className="w-full max-w-3xl bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-neutral-700 shadow-2xl text-center">
-          <div className="flex justify-between items-center mb-4"><span className="text-gold-400 font-mono text-xs uppercase bg-gold-700/15 px-3 py-1 rounded-full border border-gold-700/40">Question {idx + 1} / {total}</span><span className="text-xs font-mono text-ash-600 uppercase tracking-[0.2em]">{answeredCount}/{players.length} answered</span></div>
+          <div className="flex justify-between items-center mb-4"><span className="text-gold-400 font-mono text-xs bg-gold-700/15 px-3 py-1 rounded-full border border-gold-700/40">Question {idx + 1} / {total}</span><span className="text-xs font-mono text-ash-600">{answeredCount}/{players.length} answered</span></div>
           {(() => {
             const pct = mpQuestionMs > 0 ? Math.max(0, Math.min(100, (mpTimeLeft / mpQuestionMs) * 100)) : 0;
             const seconds = Math.ceil(mpTimeLeft / 1000);
             const urgent = pct <= 30;
             return (
               <div className="mb-6">
-                <div className="mb-1 flex items-center justify-between text-[11px] font-black uppercase tracking-[0.25em]">
+                <div className="mb-1 flex items-center justify-between text-[11px] font-black">
                   <span className="text-ash-600">{SPEED_SETTINGS[mpSpeedKey].label}</span>
                   <span className={mpFeedback ? 'text-ash-600' : urgent ? 'text-red-300' : 'text-gold-400'}>{mpFeedback ? 'Answered' : `${seconds}s`}</span>
                 </div>
@@ -1048,7 +1048,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
             );
           })()}
           <div className="mb-10">
-            {currentQ.verse && <div className="mb-3 text-sm font-black uppercase tracking-widest text-gold-400">{currentQ.verse}</div>}
+            {currentQ.verse && <div className="mb-3 text-sm font-black text-gold-400">{currentQ.verse}</div>}
             {currentQ.kind === 'multi' ? (
               <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-loose">
                 {String(currentQ.prompt).split('_____').map((part: string, i: number, arr: string[]) => {
@@ -1072,22 +1072,22 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
               <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-relaxed">{currentQ.prompt}</div>
             )}
           </div>
-          {mpFeedback && <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black uppercase tracking-[0.25em] ${mpFeedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{mpFeedback === 'correct' ? `Correct +${mpLastGain}` : 'Wrong'}</div>}
+          {mpFeedback && <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black ${mpFeedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{mpFeedback === 'correct' ? `Correct +${mpLastGain}` : 'Wrong'}</div>}
           {mpFeedback && currentQ.explanation && <div className="mb-6 text-sm text-ash-400">{currentQ.explanation}</div>}
           {currentQ.kind === 'multi' ? (() => {
             const filled = mpSlots.length > 0 && mpSlots.every((v) => v !== null);
             if (mpFeedback !== null) return <div className="mb-6" />;
             return (
               <div className="mb-6 space-y-4">
-                <div className="text-[11px] font-black uppercase tracking-[0.2em] text-ash-600">Tap words to fill the blanks in order. Tap a blank to clear it.</div>
+                <div className="text-[11px] font-black text-ash-600">Tap words to fill the blanks in order. Tap a blank to clear it.</div>
                 <div className="flex flex-wrap justify-center gap-2">
                   {(currentQ.options || []).map((opt: string, oi: number) => mpSlots.includes(oi) ? null : (
                     <button key={oi} type="button" onClick={() => { const at = mpSlots.indexOf(null); if (at >= 0) setMpSlots(mpSlots.map((v, j) => (j === at ? oi : v))); }} className="rounded-xl border border-gold-500/20 bg-neutral-800 px-4 py-3 font-medium text-ash-200 transition-all hover:border-gold-500 active:scale-95">{opt}</button>
                   ))}
                 </div>
                 <div className="flex justify-center gap-3">
-                  <button type="button" onClick={() => setMpSlots(mpSlots.map(() => null))} disabled={mpSlots.every((v) => v === null)} className="rounded-2xl border border-iron-800 px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-ash-400 disabled:opacity-40">Clear</button>
-                  <button type="button" onClick={() => mpSubmitAnswer(mpSlots.map((v) => (v === null ? '' : currentQ.options[v])).join(MULTI_BLANK_SEPARATOR))} disabled={!filled} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
+                  <button type="button" onClick={() => setMpSlots(mpSlots.map(() => null))} disabled={mpSlots.every((v) => v === null)} className="rounded-2xl border border-iron-800 px-4 py-3 text-xs font-black text-ash-400 disabled:opacity-40">Clear</button>
+                  <button type="button" onClick={() => mpSubmitAnswer(mpSlots.map((v) => (v === null ? '' : currentQ.options[v])).join(MULTI_BLANK_SEPARATOR))} disabled={!filled} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
                 </div>
               </div>
             );
@@ -1103,18 +1103,18 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                       onChange={(e) => setMpTyped(e.target.value)}
                       onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (mpTyped.trim()) mpSubmitAnswer(mpTyped); } }}
                       placeholder="Type the full answer…"
-                      className="w-full rounded-2xl border border-gold-500/20 bg-neutral-950 p-4 text-left font-serif text-lg text-white outline-none focus:border-gold-400"
+                      className="w-full rounded-2xl border border-gold-500/20 bg-neutral-950 p-4 text-left font-serif text-lg text-ash-200 outline-none focus:border-gold-400"
                     />
                     <div className="text-[11px] text-ash-600">Capitals, punctuation and spacing don’t matter. Press Enter to submit.</div>
-                    <button type="button" onClick={() => mpSubmitAnswer(mpTyped)} disabled={!mpTyped.trim()} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-40">Submit</button>
+                    <button type="button" onClick={() => mpSubmitAnswer(mpTyped)} disabled={!mpTyped.trim()} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40">Submit</button>
                   </>
                 ) : mpFeedback === 'incorrect' ? (
                   <div className="space-y-3 text-left">
                     {(() => {
                       const d = diffWords(mpTyped, currentQ.blank);
                       return (<>
-                        {mpTyped.trim() && <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4"><div className="mb-1 text-[11px] font-black uppercase tracking-[0.2em] text-red-300">You wrote <span className="normal-case tracking-normal text-ash-600">(red = not in the answer)</span></div><div className="font-serif text-lg text-ash-300">{d.typed.map((t, n) => <span key={n} className={t.ok ? '' : 'rounded bg-red-500/30 px-1 text-red-100 line-through'}>{t.w}{' '}</span>)}</div></div>}
-                        <div className="rounded-2xl border border-green-500/30 bg-green-500/10 p-4"><div className="mb-1 text-[11px] font-black uppercase tracking-[0.2em] text-green-300">Correct answer {mpTyped.trim() && <span className="normal-case tracking-normal text-ash-600">(highlighted = what you missed)</span>}</div><div className="font-serif text-lg text-ash-200">{d.answer.map((t, n) => <span key={n} className={t.ok || !mpTyped.trim() ? '' : 'rounded bg-amber-400/25 px-1 text-amber-100'}>{t.w}{' '}</span>)}</div></div>
+                        {mpTyped.trim() && <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4"><div className="mb-1 text-[11px] font-black text-red-300">You wrote <span className="normal-case tracking-normal text-ash-600">(red = not in the answer)</span></div><div className="font-serif text-lg text-ash-300">{d.typed.map((t, n) => <span key={n} className={t.ok ? '' : 'rounded bg-red-500/30 px-1 text-red-100 line-through'}>{t.w}{' '}</span>)}</div></div>}
+                        <div className="rounded-2xl border border-green-500/30 bg-green-500/10 p-4"><div className="mb-1 text-[11px] font-black text-green-300">Correct answer {mpTyped.trim() && <span className="normal-case tracking-normal text-ash-600">(highlighted = what you missed)</span>}</div><div className="font-serif text-lg text-ash-200">{d.answer.map((t, n) => <span key={n} className={t.ok || !mpTyped.trim() ? '' : 'rounded bg-amber-400/25 px-1 text-amber-100'}>{t.w}{' '}</span>)}</div></div>
                       </>);
                     })()}
                   </div>
@@ -1142,28 +1142,28 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                 )}
                 {mpFeedback === null && (
                   <div className="flex justify-center gap-3">
-                    <button type="button" onClick={() => setMpPlaced([])} disabled={mpPlaced.length === 0} className="rounded-2xl border border-iron-800 px-4 py-3 text-xs font-black uppercase tracking-[0.2em] text-ash-400 disabled:opacity-40">Clear</button>
-                    <button type="button" onClick={() => mpSubmitAnswer(mpPlaced.map((ci) => chunks[ci]).join(' '))} disabled={!done} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
+                    <button type="button" onClick={() => setMpPlaced([])} disabled={mpPlaced.length === 0} className="rounded-2xl border border-iron-800 px-4 py-3 text-xs font-black text-ash-400 disabled:opacity-40">Clear</button>
+                    <button type="button" onClick={() => mpSubmitAnswer(mpPlaced.map((ci) => chunks[ci]).join(' '))} disabled={!done} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
                   </div>
                 )}
                 {mpFeedback === 'incorrect' && (
                   <div className="rounded-2xl border border-green-500/30 bg-green-500/10 p-4">
-                    <div className="mb-1 text-[11px] font-black uppercase tracking-[0.2em] text-green-300">Correct order</div>
+                    <div className="mb-1 text-[11px] font-black text-green-300">Correct order</div>
                     <div className="font-serif text-lg text-ash-200">{currentQ.blank}</div>
                   </div>
                 )}
               </div>
             );
           })() : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">{(currentQ.options || []).map((opt: any, i: any) => (<button key={i} onClick={() => mpSubmitAnswer(opt)} disabled={mpFeedback !== null} className={`p-4 rounded-xl text-lg font-medium border-2 transition-all ${mpFeedback === 'correct' && opt === currentQ.blank ? 'bg-green-600 border-green-500 text-white' : mpFeedback === 'incorrect' && opt === currentQ.blank ? 'bg-green-600 border-green-500 text-white' : mpFeedback === 'incorrect' && opt === mpPicked ? 'bg-red-700/70 border-red-500 text-white line-through' : 'bg-neutral-800 border-neutral-700 hover:border-gold-500'}`}>{opt}</button>))}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">{(currentQ.options || []).map((opt: any, i: any) => (<button key={i} onClick={() => mpSubmitAnswer(opt)} disabled={mpFeedback !== null} className={`p-4 rounded-xl text-lg font-medium border-2 transition-all ${mpFeedback === 'correct' && opt === currentQ.blank ? 'bg-green-600 border-green-500 text-ash-200' : mpFeedback === 'incorrect' && opt === currentQ.blank ? 'bg-green-600 border-green-500 text-ash-200' : mpFeedback === 'incorrect' && opt === mpPicked ? 'bg-red-700/70 border-red-500 text-ash-200 line-through' : 'bg-neutral-800 border-neutral-700 hover:border-gold-500'}`}>{opt}</button>))}</div>
           )}
           {mpHold ? (
             <div className="space-y-2">
-              <button type="button" onClick={() => setMpHold(false)} className="btn-primary rounded-2xl px-6 py-3 text-sm font-black uppercase tracking-[0.2em]">Continue <span className="ml-1 text-[10px] opacity-70">↵ Enter</span></button>
-              <div className="text-xs text-ash-600 uppercase tracking-[0.2em]">Take your time reading the answer</div>
+              <button type="button" onClick={() => setMpHold(false)} className="btn-primary rounded-2xl px-6 py-3 text-sm font-black">Continue <span className="ml-1 text-[10px] opacity-70">↵ Enter</span></button>
+              <div className="text-xs text-ash-600">Take your time reading the answer</div>
             </div>
           ) : mpFeedback ? (
-            <div className="text-xs text-ash-600 uppercase tracking-[0.2em]">Scoreboard when everyone's in…</div>
+            <div className="text-xs text-ash-600">Scoreboard when everyone's in…</div>
           ) : (
             <div className="h-4" />
           )}
@@ -1178,12 +1178,12 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
       return (
         <div className="w-full max-w-md rounded-3xl border border-gold-500/25 bg-soot-900/60 p-2 text-center shadow-2xl ">
           <div className="rounded-[1.5rem] border border-iron-800/60 bg-gradient-to-b from-gold-700/12 via-soot-950/50 to-soot-900/80 p-8 space-y-6">
-            <Trophy className="w-16 h-16 text-yellow-400 mx-auto animate-bounce" /><h2 className="text-3xl font-black text-white">Final Standings</h2>
-            <div className="space-y-2">{sortedPlayers.map(([pid, p]: any, i: any) => (<div key={pid} className={`flex justify-between items-center p-3 rounded-xl ${i===0 ? 'bg-yellow-500/20 border border-yellow-500/50' : 'border border-iron-800 bg-soot-900/50'}`}><div className="flex items-center gap-3"><span className="font-mono font-bold text-ash-500">#{i+1}</span><span className="font-bold text-white">{p.name}</span></div><span className="font-mono text-white">{p.score}</span></div>))}</div>
+            <Trophy className="w-16 h-16 text-yellow-400 mx-auto animate-bounce" /><h2 className="text-3xl font-black text-ash-200">Final Standings</h2>
+            <div className="space-y-2">{sortedPlayers.map(([pid, p]: any, i: any) => (<div key={pid} className={`flex justify-between items-center p-3 rounded-xl ${i===0 ? 'bg-yellow-500/20 border border-yellow-500/50' : 'border border-iron-800 bg-soot-900/50'}`}><div className="flex items-center gap-3"><span className="font-mono font-bold text-ash-500">#{i+1}</span><span className="font-bold text-ash-200">{p.name}</span></div><span className="font-mono text-ash-200">{p.score}</span></div>))}</div>
             {isHost
-              ? <button onClick={mpReturnToRoom} className="btn-primary w-full rounded-2xl py-3 font-black uppercase tracking-[0.2em]">Back to Room</button>
+              ? <button onClick={mpReturnToRoom} className="btn-primary w-full rounded-2xl py-3 font-black">Back to Room</button>
               : <div className="flex items-center justify-center gap-2 text-sm text-gold-400 animate-pulse"><Radio size={14} /> Waiting for the host to start another round…</div>}
-            <button onClick={leaveRoom} className="text-sm text-ash-600 transition-colors hover:text-white">Leave group</button>
+            <button onClick={leaveRoom} className="text-sm text-ash-600 transition-colors hover:text-ash-200">Leave group</button>
           </div>
         </div>
       );
@@ -1192,12 +1192,12 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
     return null;
   };
 
-  if (authLoading) return <div className="min-h-screen flex items-center justify-center text-white">Loading...</div>;
+  if (authLoading) return <div className="min-h-screen flex items-center justify-center text-ash-200">Loading...</div>;
 
   return (
-    <div className="min-h-screen text-ash-200 font-sans flex flex-col items-center selection:bg-gold-500 selection:text-soot-950">
+    <div className="min-h-screen text-ash-200 font-sans flex flex-col items-center selection:bg-gold-500 selection:text-ash-200">
       {/* HEADER */}
-      <div className="fixed top-0 left-0 w-full p-4 flex justify-between items-center bg-soot-900/70 border-b border-iron-800/60 z-50">
+      <div className="fixed top-0 left-0 w-full p-4 flex justify-between items-center bg-soot-900/95 backdrop-blur-sm border-b border-iron-800/60 z-50">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="p-2 bg-soot-900/70 border border-iron-800 rounded-full hover:bg-iron-800/40 transition-colors" title="Back to Main Menu"><ArrowLeft size={16} /></button>
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => { if (lobbyReturnToMainMenu && appState === 'lobby') onBack(); else setAppState('actSelect'); }}>
@@ -1210,7 +1210,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
           </div>
         </div>
         <div className="flex items-center gap-4">
-          {appState === 'playing' && (<div className="flex gap-4 text-sm font-mono"><div className="flex items-center gap-1 text-gold-400"><Award size={14}/> {score}</div><div className={`flex items-center gap-1 ${streak > 0 ? 'text-ember-400' : 'text-ash-600'}`} title="Streak"><Flame size={14}/> x{streak}</div></div>)}
+          {appState === 'playing' && (<div className="flex gap-4 text-sm font-mono"><div className="flex items-center gap-1 text-gold-400"><Award size={14}/> {score}</div><div className={`flex items-center gap-1 ${streak > 0 ? 'text-gold-400' : 'text-ash-600'}`} title="Streak"><Flame size={14}/> x{streak}</div></div>)}
           {appState !== 'actSelect' && appState !== 'multiplayer_room' && (<button onClick={() => { if (lobbyReturnToMainMenu && appState === 'lobby') onBack(); else setAppState('actSelect'); }} className="p-2 bg-soot-900/70 border border-iron-800 rounded-full hover:bg-iron-800/40 transition-colors" title="Back to Library"><Home size={16} /></button>)}
         </div>
       </div>
@@ -1220,7 +1220,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
           <div className="w-full space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-10">
             <div className="text-center space-y-4 mb-8">
               {isMaster && <div className="inline-flex items-center gap-2 px-3 py-1 bg-gold-500/10 text-gold-400 rounded-full text-xs font-bold border border-gold-500/40 mb-2"><Key size={12}/> MASTER ACCESS GRANTED</div>}
-              <h2 className="text-5xl font-black text-white tracking-tight uppercase bg-gradient-to-r from-gold-400 to-red-600 bg-clip-text text-transparent">THE REVELATION LIBRARY</h2>
+              <h2 className="text-5xl font-black text-ash-200 tracking-tight">THE REVELATION LIBRARY</h2>
             </div>
 
             <div className="w-full rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
@@ -1241,8 +1241,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                         })()}
                       </div>
                       <div>
-                        <h3 className="text-xl font-black mb-1 text-white group-hover:text-gold-400">{act.title}</h3>
-                        <p className="text-xs font-mono text-ash-600 uppercase tracking-widest mb-2">{act.range}</p>
+                        <h3 className="text-xl font-black mb-1 text-ash-200 group-hover:text-gold-400">{act.title}</h3>
+                        <p className="text-xs font-mono text-ash-600 mb-2">{act.range}</p>
                         <p className="text-sm text-ash-300 leading-tight">{act.desc}</p>
                       </div>
                     </button>
@@ -1261,7 +1261,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
           <div className="w-full space-y-8 animate-in fade-in slide-in-from-right-8 duration-500 pb-10">
              <button onClick={() => setAppState('actSelect')} className="inline-flex items-center gap-2 mb-4 rounded-full border border-iron-800 bg-soot-900/50 px-4 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-iron-800/40 hover:border-gold-500/30"><ChevronRight className="rotate-180 text-gold-400" size={16}/> Back to Library</button>
              <div className="text-center space-y-3 mb-8">
-               <h2 className="text-4xl font-black text-white tracking-tight uppercase">{selectedAct?.title}</h2>
+               <h2 className="text-4xl font-black text-ash-200 tracking-tight">{selectedAct?.title}</h2>
              </div>
 
              <div className="w-full rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
@@ -1277,7 +1277,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                          <span className="font-mono text-xs px-2 py-1 rounded bg-gold-700/15 text-gold-400 border border-gold-500/20">{chapter.ref}</span>
                          <Flame size={16} className="text-gold-400 animate-pulse"/>
                        </div>
-                       <h3 className="text-xl font-black mb-1 text-white group-hover:text-gold-400">{chapter.title}</h3>
+                       <h3 className="text-xl font-black mb-1 text-ash-200 group-hover:text-gold-400">{chapter.title}</h3>
                        <p className="text-sm text-ash-300">{chapter.desc}</p>
                      </button>
                    ))}
@@ -1291,16 +1291,16 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
           <div className="w-full space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
             <button onClick={() => setAppState('chapterSelect')} className="inline-flex items-center gap-2 mb-4 rounded-full border border-iron-800 bg-soot-900/50 px-4 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-iron-800/40 hover:border-gold-500/30"><ChevronRight className="rotate-180 text-gold-400" size={16}/> Back to Map</button>
             <div className="text-center space-y-2 mb-8">
-              <h2 className="text-4xl font-black text-white tracking-tight uppercase">{selectedChapter?.title}</h2>
-              <p className="text-gold-400 font-mono tracking-widest text-xs uppercase">{selectedChapter?.desc}</p>
+              <h2 className="text-4xl font-black text-ash-200 tracking-tight">{selectedChapter?.title}</h2>
+              <p className="text-gold-400 font-mono text-xs">{selectedChapter?.desc}</p>
               <p className="text-ash-600 text-sm mt-2">{selectedChapter?.ref}</p>
             </div>
             <div className="w-full rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
               <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6">
                 <div className="grid grid-cols-2 gap-3">
-                  <button onClick={() => selectMode('blanks')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><BookOpen className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-white">Fill Blanks</h3></button>
-                  <button onClick={() => selectMode('builder')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><Layers className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-white">Builder</h3></button>
-                  <button onClick={() => selectMode('guess_verse')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-purple-500/40"><Search className="text-purple-400 mb-2" size={24} /><h3 className="font-black text-white">Reference</h3></button>
+                  <button onClick={() => selectMode('blanks')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><BookOpen className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Fill Blanks</h3></button>
+                  <button onClick={() => selectMode('builder')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><Layers className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Builder</h3></button>
+                  <button onClick={() => selectMode('guess_verse')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-purple-500/40"><Search className="text-purple-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Reference</h3></button>
                 </div>
               </div>
             </div>
@@ -1311,8 +1311,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
           <div className="w-full space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
             <button onClick={() => setAppState('menu')} className="inline-flex items-center gap-2 mb-4 rounded-full border border-iron-800 bg-soot-900/50 px-4 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-iron-800/40 hover:border-gold-500/30"><ChevronRight className="rotate-180 text-gold-400" size={16}/> Back to Modes</button>
             <div className="text-center space-y-2 mb-8">
-              <p className="text-gold-400 font-mono tracking-widest text-xs uppercase">{modeLabels[pendingMode]}</p>
-              <h2 className="text-4xl font-black text-white tracking-tight uppercase">Choose Your Level</h2>
+              <p className="text-gold-400 font-mono text-xs">{modeLabels[pendingMode]}</p>
+              <h2 className="text-4xl font-black text-ash-200 tracking-tight">Choose Your Level</h2>
               <p className="text-ash-600 text-sm mt-2">Set the challenge before you begin this run.</p>
             </div>
             <div className="w-full rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
@@ -1326,8 +1326,8 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                       : 'hover:border-gold-500/50 text-gold-400';
                     return (
                       <button key={level} onClick={() => startGame(pendingMode, level)} className={`group relative flex flex-col gap-2 rounded-2xl border border-iron-800 bg-soot-900/50 p-5 text-left transition-all hover:bg-iron-800/40 ${ring}`}>
-                        <div className="text-[10px] font-black uppercase tracking-[0.35em] opacity-80">Level</div>
-                        <h3 className="text-2xl font-black text-white">{cfg.label}</h3>
+                        <div className="text-[10px] font-black opacity-80">Level</div>
+                        <h3 className="text-2xl font-black text-ash-200">{cfg.label}</h3>
                         <p className="text-xs text-ash-500 leading-snug">{cfg.blurb}</p>
                       </button>
                     );
@@ -1344,18 +1344,18 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
               {gameMode === 'blanks' && (
                 <div className="w-full max-w-3xl rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
                   <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6 sm:p-8 relative overflow-hidden text-center">
-                    <div className="mb-8"><span className="text-gold-400 font-mono text-xs uppercase tracking-widest bg-gold-700/15 px-3 py-1 rounded-full border border-gold-700/40">Rev {activeQuestions[currentLevel].verse}</span></div>
+                    <div className="mb-8"><span className="text-gold-400 font-mono text-xs bg-gold-700/15 px-3 py-1 rounded-full border border-gold-700/40">Rev {activeQuestions[currentLevel].verse}</span></div>
                     <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-relaxed mb-10">{activeQuestions[currentLevel].textBefore} <span className={`inline-block mx-2 px-3 py-1 rounded-lg border-b-2 font-bold ${feedback === 'correct' ? 'bg-green-900/50 border-green-500 text-green-200' : feedback === 'incorrect' ? 'bg-red-900/50 border-red-500 text-red-200' : 'bg-neutral-800/50 border-gold-500/50 text-transparent min-w-[80px]'}`}>{feedback === 'correct' || feedback === 'incorrect' ? activeQuestions[currentLevel].blank : '_____'}</span> {activeQuestions[currentLevel].textAfter}</div>
-                    {feedbackLabel && <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black uppercase tracking-[0.25em] ${feedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{feedbackLabel}</div>}{spContinueButton}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{(activeQuestions[currentLevel].options || []).map((opt: any, i: any) => (<button key={i} onClick={() => { setSpPicked(opt); handleSinglePlayerAnswer(opt === activeQuestions[currentLevel].blank); }} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-medium border-2 transition-all ${feedback === 'correct' && opt === activeQuestions[currentLevel].blank ? 'bg-green-600 border-green-500 text-white' : feedback === 'incorrect' && opt === activeQuestions[currentLevel].blank ? 'bg-green-600 border-green-500 text-white' : feedback === 'incorrect' && opt === spPicked ? 'bg-red-700/70 border-red-500 text-white line-through' : 'bg-neutral-800 border-neutral-700 hover:border-gold-500'}`}>{opt}</button>))}</div>
+                    {feedbackLabel && <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black ${feedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{feedbackLabel}</div>}{spContinueButton}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{(activeQuestions[currentLevel].options || []).map((opt: any, i: any) => (<button key={i} onClick={() => { setSpPicked(opt); handleSinglePlayerAnswer(opt === activeQuestions[currentLevel].blank); }} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-medium border-2 transition-all ${feedback === 'correct' && opt === activeQuestions[currentLevel].blank ? 'bg-green-600 border-green-500 text-ash-200' : feedback === 'incorrect' && opt === activeQuestions[currentLevel].blank ? 'bg-green-600 border-green-500 text-ash-200' : feedback === 'incorrect' && opt === spPicked ? 'bg-red-700/70 border-red-500 text-ash-200 line-through' : 'bg-neutral-800 border-neutral-700 hover:border-gold-500'}`}>{opt}</button>))}</div>
                   </div>
                 </div>
               )}
               {gameMode === 'guess_verse' && (
                 <div className="w-full max-w-3xl bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-neutral-700 shadow-2xl relative overflow-hidden text-center">
-                  <div className="mb-8"><span className="text-purple-400 font-mono text-xs uppercase tracking-widest bg-purple-950/30 px-3 py-1 rounded-full border border-purple-900/50">Identify Reference</span></div>
+                  <div className="mb-8"><span className="text-purple-400 font-mono text-xs bg-purple-950/30 px-3 py-1 rounded-full border border-purple-900/50">Identify Reference</span></div>
                   <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-relaxed mb-10">"{activeQuestions[currentLevel].text}"</div>
-                  {feedbackLabel && <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black uppercase tracking-[0.25em] ${feedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{feedbackLabel}</div>}{spContinueButton}
+                  {feedbackLabel && <div className={`mb-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black ${feedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{feedbackLabel}</div>}{spContinueButton}
                   <div className="grid grid-cols-2 gap-3">{(activeQuestions[currentLevel].options || []).map((opt: string, i: number) => (<button key={i} onClick={() => { setSpPicked(opt); handleSinglePlayerAnswer(opt === activeQuestions[currentLevel].correct); }} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-mono font-bold border-2 ${feedback && opt === activeQuestions[currentLevel].correct ? 'bg-green-600 border-green-500' : feedback === 'incorrect' && opt === spPicked ? 'bg-red-700/70 border-red-500 line-through' : 'bg-neutral-800 border-neutral-700 hover:border-purple-500'}`}>Rev {opt}</button>))}</div>
                 </div>
               )}
@@ -1363,18 +1363,18 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
                 <div className="w-full max-w-3xl flex flex-col items-center">
                   <div className="w-full bg-neutral-900 min-h-[160px] p-6 rounded-2xl border-2 border-dashed border-neutral-700 mb-6 flex flex-wrap content-start gap-2 relative transition-all">
                     {builderData.selected.map((chunk, i) => (<div key={i} className={`inline-flex items-center gap-1 rounded-lg border px-2 py-2 shadow-lg animate-in zoom-in duration-200 ${feedback === 'incorrect' ? (chunk === builderData.target[i] ? 'border-green-500/50 bg-green-500/15 text-green-100' : 'border-red-500/70 bg-red-500/25 text-red-100') : 'border-gold-500/30 bg-gold-500/15 text-gold-100'}`}><button type="button" onClick={() => handleBuilderMove(i, -1)} disabled={feedback !== null || i === 0} className="rounded-md border border-iron-800 bg-soot-900/50 px-2 py-1 text-[10px] font-black text-gold-300 disabled:cursor-not-allowed disabled:opacity-30">←</button><span className="px-1 py-1 font-medium">{chunk}</span><button type="button" onClick={() => handleBuilderMove(i, 1)} disabled={feedback !== null || i === builderData.selected.length - 1} className="rounded-md border border-iron-800 bg-soot-900/50 px-2 py-1 text-[10px] font-black text-gold-300 disabled:cursor-not-allowed disabled:opacity-30">→</button></div>))}
-                    {builderData.selected.length > 0 && !feedback && (<button onClick={handleBuilderUndo} className="absolute bottom-4 right-4 text-xs text-ash-500 hover:text-white underline">Undo Last</button>)}
+                    {builderData.selected.length > 0 && !feedback && (<button onClick={handleBuilderUndo} className="absolute bottom-4 right-4 text-xs text-ash-500 hover:text-ash-200 underline">Undo Last</button>)}
                   </div>
-                  {feedbackLabel && <div className={`mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black uppercase tracking-[0.25em] ${feedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{feedbackLabel}</div>}{spContinueButton}
+                  {feedbackLabel && <div className={`mb-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-black ${feedback === 'correct' ? 'border-green-500/40 bg-green-500/15 text-green-200' : 'border-red-500/40 bg-red-500/15 text-red-200'}`}>{feedbackLabel}</div>}{spContinueButton}
                   {feedback === 'incorrect' && (
                     <div role="status" className="mb-6 w-full rounded-2xl border border-green-600/40 bg-green-900/20 p-4 text-left">
-                      <div className="mb-1 text-[11px] font-black uppercase tracking-[0.25em] text-green-400">Correct order</div>
+                      <div className="mb-1 text-[11px] font-black text-green-400">Correct order</div>
                       <div className="font-serif text-lg text-ash-200">{builderData.target.join(' ')}</div>
                     </div>
                   )}
-                  <div className="mb-3 text-xs font-black uppercase tracking-[0.3em] text-ash-600">Tap words below, then reorder the placed line</div>
+                  <div className="mb-3 text-xs font-black text-ash-600">Tap words below, then reorder the placed line</div>
                   <div className="mb-4">
-                    <button onClick={handleBuilderConfirm} disabled={feedback !== null || builderData.scrambled.length > 0 || builderData.selected.length === 0} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
+                    <button onClick={handleBuilderConfirm} disabled={feedback !== null || builderData.scrambled.length > 0 || builderData.selected.length === 0} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
                   </div>
                   <div className="flex flex-wrap justify-center gap-3">{builderData.scrambled.map((chunk, i) => (<button key={i} onClick={() => handleBuilderClick(i)} disabled={feedback !== null} className="border border-gold-500/20 bg-neutral-800 px-4 py-3 rounded-xl font-medium text-ash-200 shadow-md transition-all hover:border-gold-500 hover:bg-neutral-700 active:scale-95">{chunk}</button>))}</div>
                 </div>
@@ -1385,40 +1385,40 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
         {appState === 'finished' && (
           <div className="w-full max-w-xl rounded-3xl border border-gold-500/25 bg-soot-900/60 p-2 text-center shadow-2xl animate-in zoom-in duration-300">
             <div className="rounded-[1.35rem] border border-iron-800/60 bg-gradient-to-b from-gold-700/12 via-soot-950/50 to-soot-900/80 p-8 space-y-6">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-gold-400/30 bg-gold-500/15 shadow-[0_20px_60px_-20px_rgba(249,115,22,0.55)]">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-gold-400/30 bg-gold-500/15">
                 <Award className="h-10 w-10 text-gold-400" />
               </div>
               <div className="space-y-2">
-                <div className="text-xs font-mono uppercase tracking-[0.35em] text-gold-400">Run Complete</div>
-                <h2 className="text-4xl font-black uppercase tracking-tight text-white">Final Score</h2>
-                <p className="text-sm text-ash-500">You got <span className="font-black text-gold-400">{correctCount}</span> of <span className="font-black text-white">{activeQuestions.length}</span> questions correct.</p>
+                <div className="text-xs font-mono text-gold-400">Run Complete</div>
+                <h2 className="text-4xl font-black tracking-tight text-ash-200">Final Score</h2>
+                <p className="text-sm text-ash-500">You got <span className="font-black text-gold-400">{correctCount}</span> of <span className="font-black text-ash-200">{activeQuestions.length}</span> questions correct.</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-gold-500/20 bg-gold-700/12 p-5">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.3em] text-gold-400/80">Correct</div>
-                  <div className="mt-2 text-4xl font-black text-white">{correctCount}<span className="text-xl text-ash-600">/{activeQuestions.length}</span></div>
+                  <div className="text-[11px] font-mono text-gold-400/80">Correct</div>
+                  <div className="mt-2 text-4xl font-black text-ash-200">{correctCount}<span className="text-xl text-ash-600">/{activeQuestions.length}</span></div>
                 </div>
                 <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-5">
-                  <div className="text-[11px] font-mono uppercase tracking-[0.3em] text-ash-500">Accuracy</div>
-                  <div className="mt-2 text-4xl font-black text-white">{activeQuestions.length ? Math.round((correctCount / activeQuestions.length) * 100) : 0}%</div>
+                  <div className="text-[11px] font-mono text-ash-500">Accuracy</div>
+                  <div className="mt-2 text-4xl font-black text-ash-200">{activeQuestions.length ? Math.round((correctCount / activeQuestions.length) * 100) : 0}%</div>
                 </div>
               </div>
               <div className="rounded-2xl border border-iron-800 bg-soot-900/50 px-5 py-4">
                 <div className="flex items-center justify-between">
                   <div className="text-left">
-                    <div className="text-[11px] font-mono uppercase tracking-[0.3em] text-ash-500">Points</div>
-                    <div className="text-3xl font-black text-white">{score}<span className="text-lg text-ash-600">/{totalPossibleScore}</span></div>
+                    <div className="text-[11px] font-mono text-ash-500">Points</div>
+                    <div className="text-3xl font-black text-ash-200">{score}<span className="text-lg text-ash-600">/{totalPossibleScore}</span></div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[11px] font-mono uppercase tracking-[0.3em] text-ash-500">Best Streak</div>
-                    <div className="text-3xl font-black text-white">{bestStreak}x</div>
+                    <div className="text-[11px] font-mono text-ash-500">Best Streak</div>
+                    <div className="text-3xl font-black text-ash-200">{bestStreak}x</div>
                   </div>
                 </div>
                 <div className="mt-3 border-t border-iron-800 pt-3 text-xs text-ash-600">
                   10 points per correct answer, plus a streak bonus (+2 for each answer in a row). The max for this run is {totalPossibleScore}.
                 </div>
               </div>
-              <button onClick={() => setAppState('chapterSelect')} className="btn-primary w-full rounded-2xl px-5 py-4 font-black uppercase tracking-[0.2em]">Continue</button>
+              <button onClick={() => setAppState('chapterSelect')} className="btn-primary w-full rounded-2xl px-5 py-4 font-black">Continue</button>
             </div>
           </div>
         )}

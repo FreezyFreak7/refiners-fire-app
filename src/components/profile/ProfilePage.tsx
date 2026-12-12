@@ -365,9 +365,9 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
         <button
           type="button"
           onClick={() => setTab('passages')}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black uppercase tracking-[0.15em] transition-colors ${
+          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black transition-colors ${
             tab === 'passages'
-              ? 'bg-gold-500/15 text-gold-300 shadow-[0_0_0_1px_rgba(255,120,60,0.25)]'
+              ? 'bg-gold-500/15 text-gold-300 ring-1 ring-gold-500/40'
               : 'bg-soot-950/60 text-ash-500 hover:bg-iron-800/40'
           }`}
         >
@@ -377,9 +377,9 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
         <button
           type="button"
           onClick={() => setTab('playlists')}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black uppercase tracking-[0.15em] transition-colors ${
+          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black transition-colors ${
             tab === 'playlists'
-              ? 'bg-gold-500/15 text-gold-300 shadow-[0_0_0_1px_rgba(255,120,60,0.25)]'
+              ? 'bg-gold-500/15 text-gold-300 ring-1 ring-gold-500/40'
               : 'bg-soot-950/60 text-ash-500 hover:bg-iron-800/40'
           }`}
         >
@@ -389,9 +389,9 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
         <button
           type="button"
           onClick={() => setTab('quizzes')}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black uppercase tracking-[0.15em] transition-colors ${
+          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black transition-colors ${
             tab === 'quizzes'
-              ? 'bg-gold-500/15 text-gold-300 shadow-[0_0_0_1px_rgba(255,120,60,0.25)]'
+              ? 'bg-gold-500/15 text-gold-300 ring-1 ring-gold-500/40'
               : 'bg-soot-950/60 text-ash-500 hover:bg-iron-800/40'
           }`}
         >
@@ -411,13 +411,13 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
           {tab === 'passages' && (
             <div>
               <div className="mb-4 flex items-center justify-between gap-3">
-                <div className="text-xs font-bold uppercase tracking-[0.35em] text-ash-600">
+                <div className="text-xs font-bold text-ash-600">
                   SAVED PASSAGES
                 </div>
                 <button
                   type="button"
                   onClick={() => setPickerFor({ kind: 'passages' })}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black uppercase tracking-widest"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black"
                 >
                   <Plus size={14} /> Add
                 </button>
@@ -437,7 +437,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                       className="flex items-start gap-3 rounded-2xl border border-iron-800/60 bg-soot-900/50 p-4"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-black uppercase tracking-widest text-gold-400">
+                        <div className="text-xs font-black text-gold-400">
                           {p.reference}
                         </div>
                         <div className="mt-1 text-sm text-ash-300">{p.text}</div>
@@ -459,7 +459,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
 
           {tab === 'playlists' && !openPlaylist && (
             <div>
-              <div className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-ash-600">
+              <div className="mb-4 text-xs font-bold text-ash-600">
                 VERSE PLAYLISTS
               </div>
 
@@ -471,13 +471,13 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') handleCreatePlaylist();
                   }}
                   placeholder="New playlist name"
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-white outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
                 />
                 <button
                   type="button"
                   onClick={handleCreatePlaylist}
                   disabled={!newPlaylistName.trim()}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest disabled:cursor-not-allowed disabled:opacity-40"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={14} /> Create
                 </button>
@@ -497,12 +497,12 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                       className="flex w-full items-center justify-between rounded-2xl border border-iron-800/60 bg-soot-900/50 px-4 py-4 text-left hover:border-gold-500/30 hover:bg-iron-800/40"
                     >
                       <div>
-                        <div className="font-black text-white">{pl.name}</div>
+                        <div className="font-black text-ash-200">{pl.name}</div>
                         <div className="text-xs text-ash-500">
                           {pl.verses.length} {pl.verses.length === 1 ? 'verse' : 'verses'}
                         </div>
                       </div>
-                      <div className="text-xs font-black uppercase tracking-[0.25em] text-ash-600">
+                      <div className="text-xs font-black text-ash-600">
                         OPEN
                       </div>
                     </button>
@@ -517,7 +517,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
               <button
                 type="button"
                 onClick={() => selectPlaylist(null)}
-                className="mb-4 inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+                className="mb-4 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
               >
                 <ArrowLeft size={14} /> All playlists
               </button>
@@ -533,12 +533,12 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') e.currentTarget.blur();
                     if (e.key === 'Escape') setNameDraft(null);
                   }}
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-lg font-black text-white outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-lg font-black text-ash-200 outline-none focus:border-gold-500/60"
                 />
                 <button
                   type="button"
                   onClick={() => setPickerFor({ kind: 'playlist', id: openPlaylist.id })}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black"
                 >
                   <Plus size={14} /> Add verse
                 </button>
@@ -590,7 +590,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-black uppercase tracking-widest text-gold-400">
+                        <div className="text-xs font-black text-gold-400">
                           {v.reference}
                         </div>
                         <div className="mt-1 text-sm text-ash-300">{v.text}</div>
@@ -619,7 +619,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
 
           {tab === 'quizzes' && !editingQuiz && (
             <div>
-              <div className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-ash-600">
+              <div className="mb-4 text-xs font-bold text-ash-600">
                 CUSTOM QUIZZES
               </div>
 
@@ -631,13 +631,13 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') handleCreateQuiz();
                   }}
                   placeholder="New quiz name"
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-white outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
                 />
                 <button
                   type="button"
                   onClick={handleCreateQuiz}
                   disabled={!newQuizName.trim()}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest disabled:cursor-not-allowed disabled:opacity-40"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={14} /> Create
                 </button>
@@ -658,7 +658,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                         className="flex items-center gap-3 rounded-2xl border border-iron-800/60 bg-soot-900/50 px-4 py-4"
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="truncate font-black text-white">{quiz.name}</div>
+                          <div className="truncate font-black text-ash-200">{quiz.name}</div>
                           <div className="text-xs text-ash-500">
                             {quiz.questions.length}{' '}
                             {quiz.questions.length === 1 ? 'question' : 'questions'}
@@ -671,7 +671,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                           onClick={() => onPlayQuiz(quiz)}
                           disabled={!!problem}
                           title={problem ?? 'Play this quiz'}
-                          className="btn-primary inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-black uppercase tracking-widest disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-iron-800/40 disabled:text-ash-600"
+                          className="btn-primary inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-black disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-iron-800/40 disabled:text-ash-600"
                         >
                           <Play size={14} /> Play
                         </button>
@@ -722,12 +722,12 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                 <button
                   type="button"
                   onClick={closeQuizEditor}
-                  className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest text-ash-500 hover:text-gold-400"
+                  className="inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
                 >
                   <ArrowLeft size={14} /> All quizzes
                 </button>
 
-                <div className="text-xs font-black uppercase tracking-widest text-ash-600">
+                <div className="text-xs font-black text-ash-600">
                   {saveState === 'saving' ? 'Saving…' : saveState === 'saved' ? 'Saved' : ''}
                 </div>
               </div>
@@ -741,7 +741,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') e.currentTarget.blur();
                     if (e.key === 'Escape') setQuizNameDraft(null);
                   }}
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-lg font-black text-white outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-lg font-black text-ash-200 outline-none focus:border-gold-500/60"
                 />
                 <button
                   type="button"
@@ -752,7 +752,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                   }}
                   disabled={!!validateQuiz(editingQuiz)}
                   title={validateQuiz(editingQuiz) ?? 'Play this quiz'}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black uppercase tracking-widest disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-iron-800/40 disabled:text-ash-600"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-iron-800/40 disabled:text-ash-600"
                 >
                   <Play size={14} /> Play
                 </button>

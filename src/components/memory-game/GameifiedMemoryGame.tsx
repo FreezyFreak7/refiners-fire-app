@@ -740,7 +740,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
         ) : (
           <>
             <Flame size={28} className="animate-pulse text-gold-400" />
-            <div className="text-xs font-black uppercase tracking-[0.35em] text-ash-500">
+            <div className="text-xs font-black text-ash-500">
               Loading Scripture…
             </div>
           </>
@@ -750,8 +750,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
   }
 
   return (
-    <div className="min-h-screen text-ash-200 font-sans flex flex-col items-center selection:bg-gold-500 selection:text-soot-950">
-      <div className="fixed top-0 left-0 w-full p-4 flex justify-between items-center bg-soot-900/70 border-b border-iron-800/60 z-50">
+    <div className="min-h-screen text-ash-200 font-sans flex flex-col items-center selection:bg-gold-500 selection:text-ash-200">
+      <div className="fixed top-0 left-0 w-full p-4 flex justify-between items-center bg-soot-900/95 backdrop-blur-sm border-b border-iron-800/60 z-50">
         <div className="flex items-center gap-3">
           <button onClick={onBack} className="p-2 bg-soot-900/70 border border-iron-800 rounded-full hover:bg-iron-800/40 transition-colors" title="Back to Main Menu">
             <ArrowLeft size={16} />
@@ -765,7 +765,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
           {appState === 'playing' && (
             <div className="flex gap-4 text-sm font-mono">
               <div className="flex items-center gap-1 text-gold-400"><Award size={14} /> {score}</div>
-              <div className={`flex items-center gap-1 ${streak > 0 ? 'text-ember-400' : 'text-ash-600'}`} title="Streak"><Flame size={14} /> x{streak}</div>
+              <div className={`flex items-center gap-1 ${streak > 0 ? 'text-gold-400' : 'text-ash-600'}`} title="Streak"><Flame size={14} /> x{streak}</div>
             </div>
           )}
           {appState !== 'menu' && (
@@ -780,8 +780,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
         {appState === 'library' && (
           <div className="w-full space-y-6">
             <div className="text-center space-y-2">
-              <h1 className="text-4xl font-bold text-white">Memory Game</h1>
-              <div className="text-xs font-black uppercase tracking-[0.35em] text-ash-600">FULLY GAMEIFIED MEMORY TRAINING</div>
+              <h1 className="text-4xl font-bold text-ash-200">Memory Game</h1>
+              <div className="text-xs font-black text-ash-600">FULLY GAMEIFIED MEMORY TRAINING</div>
             </div>
 
             <div className="w-full rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
@@ -803,8 +803,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
                         }}
                         className={`group rounded-2xl border p-3 text-left transition-all ${active ? 'border-gold-500/60 bg-gold-500/10' : 'border-iron-800/60 bg-soot-900/30 hover:border-gold-500/30 hover:bg-iron-800/40'}`}
                       >
-                        <div className={`text-[10px] font-black uppercase tracking-[0.25em] ${active ? 'text-gold-400' : 'text-ash-600'}`}>{set.translation}</div>
-                        <div className="mt-1 font-black text-white group-hover:text-gold-400">{set.title}</div>
+                        <div className={`text-[10px] font-black ${active ? 'text-gold-400' : 'text-ash-600'}`}>{set.translation}</div>
+                        <div className="mt-1 font-black text-ash-200 group-hover:text-gold-400">{set.title}</div>
                         <div className="text-[11px] text-ash-500 leading-snug">{set.subtitle}</div>
                         <div className="mt-2 text-[11px] text-ash-600">{set.random ? 'Random draw' : `${set.verses.length} passages`}</div>
                       </button>
@@ -813,7 +813,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
                 </div>
 
                 <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                  <div className="text-xs font-black uppercase tracking-[0.35em] text-ash-600">CREATE COLLECTION</div>
+                  <div className="text-xs font-black text-ash-600">CREATE COLLECTION</div>
                   <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
                     <input value={newCollectionName} onChange={(e) => setNewCollectionName(e.target.value)} placeholder="Collection name" className="w-full rounded-xl border border-iron-800 bg-soot-900/70 px-4 py-3 text-sm text-ash-200 placeholder:text-ash-600 focus:outline-none focus:ring-2 focus:ring-gold-500/30" />
                     <button type="button" onClick={createNamedCollection} className="inline-flex items-center justify-center gap-2 rounded-xl border border-iron-800 bg-soot-900/50 px-4 py-3 text-xs font-black text-ash-200 hover:bg-iron-800/40">
@@ -846,8 +846,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
                   onClick={() => openSection(section)}
                   className="group rounded-2xl border border-iron-800 bg-soot-900/50 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-gold-500/40 hover:bg-iron-800/40"
                 >
-                  <div className="mb-1 font-display text-xl font-semibold uppercase tracking-forge text-ash-200">{section.title}</div>
-                  <div className="text-xs font-black uppercase tracking-widest text-gold-400">{section.range}</div>
+                  <div className="mb-1 font-display text-xl font-semibold text-ash-200">{section.title}</div>
+                  <div className="text-xs font-black text-gold-400">{section.range}</div>
                   <div className="mt-2 text-sm text-ash-500">{section.desc}</div>
                   <div className="mt-3 text-xs text-ash-600">
                     {section.books.length === 1 ? '1 book' : `${section.books.length} books`}
@@ -867,14 +867,14 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
 
             <div className="text-center space-y-2 mb-8">
               <h2 className="struck text-4xl">{selectedSection.title}</h2>
-              <p className="text-xs font-black uppercase tracking-widest text-gold-400">{selectedSection.range}</p>
+              <p className="text-xs font-black text-gold-400">{selectedSection.range}</p>
             </div>
 
             <button
               onClick={() => { setSelectedBook(null); setAppState('menu'); }}
               className="mb-3 w-full rounded-2xl border border-gold-500/40 bg-gold-700/15 p-4 text-left transition-all hover:bg-gold-700/25"
             >
-              <div className="font-display text-lg font-semibold uppercase tracking-forge text-gold-300">All of {selectedSection.title}</div>
+              <div className="font-display text-lg font-semibold text-gold-300">All of {selectedSection.title}</div>
               <div className="text-xs text-ash-500">Draw from every book in this part</div>
             </button>
 
@@ -907,8 +907,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
             </button>
 
             <div className="text-center space-y-2 mb-8">
-              <h2 className="text-4xl font-black text-white tracking-tight uppercase">{activeScopeTitle}</h2>
-              <p className="text-gold-400 font-mono tracking-widest text-xs uppercase">{activeScopeRange}</p>
+              <h2 className="text-4xl font-black text-ash-200 tracking-tight">{activeScopeTitle}</h2>
+              <p className="text-gold-400 font-mono text-xs">{activeScopeRange}</p>
               {activeSet.random ? (
                 <p className="text-ash-600 text-sm mt-2">Verses are drawn at random each round for fresh practice.</p>
               ) : (
@@ -917,7 +917,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
 
               {!activeSet.random && (
                 <div className="flex justify-center">
-                  <button onClick={() => setShowAllVerses(true)} className="inline-flex items-center gap-2 rounded-2xl border border-gold-500/30 bg-gold-700/15 px-5 py-3 text-sm font-black uppercase tracking-[0.2em] text-gold-300 transition-colors hover:bg-gold-700/25 hover:text-white">
+                  <button onClick={() => setShowAllVerses(true)} className="inline-flex items-center gap-2 rounded-2xl border border-gold-500/30 bg-gold-700/15 px-5 py-3 text-sm font-black text-gold-300 transition-colors hover:bg-gold-700/25 hover:text-ash-200">
                     <BookOpen size={16} /> View All Verses
                   </button>
                 </div>
@@ -926,7 +926,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
 
             {activeSet.isCustom && activeCustomCollection && (
               <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                <div className="text-xs font-black uppercase tracking-[0.35em] text-ash-600">ADD TO COLLECTION</div>
+                <div className="text-xs font-black text-ash-600">ADD TO COLLECTION</div>
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
                   <input ref={customRefInputRef} value={customRef} onChange={(e) => setCustomRef(e.target.value)} placeholder="Verse reference (e.g., Jn3:16)" className="w-full rounded-xl border border-iron-800 bg-soot-900/70 px-4 py-3 text-sm text-ash-200 placeholder:text-ash-600 focus:outline-none focus:ring-2 focus:ring-gold-500/30" />
                   <button type="button" onClick={addCustomVerse} className="inline-flex items-center gap-2 rounded-xl border border-iron-800 bg-soot-900/50 px-4 py-3 text-xs font-black text-ash-200 hover:bg-iron-800/40">
@@ -939,9 +939,9 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
             <div className="rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
               <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6 space-y-6">
                 <div className="grid grid-cols-2 gap-3">
-                  <button onClick={() => selectMode('blanks')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><BookOpen className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-white">Fill Blanks</h3></button>
-                  <button onClick={() => selectMode('builder')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><Layers className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-white">Builder</h3></button>
-                  <button onClick={() => selectMode('reference')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-purple-500/40"><Search className="text-purple-400 mb-2" size={24} /><h3 className="font-black text-white">Reference</h3></button>
+                  <button onClick={() => selectMode('blanks')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><BookOpen className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Fill Blanks</h3></button>
+                  <button onClick={() => selectMode('builder')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><Layers className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Builder</h3></button>
+                  <button onClick={() => selectMode('reference')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-purple-500/40"><Search className="text-purple-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Reference</h3></button>
                 </div>
               </div>
             </div>
@@ -955,8 +955,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
             </button>
 
             <div className="text-center space-y-2 mb-8">
-              <p className="text-gold-400 font-mono tracking-widest text-xs uppercase">{modeLabels[pendingMode]}</p>
-              <h2 className="text-4xl font-black text-white tracking-tight uppercase">Choose Your Level</h2>
+              <p className="text-gold-400 font-mono text-xs">{modeLabels[pendingMode]}</p>
+              <h2 className="text-4xl font-black text-ash-200 tracking-tight">Choose Your Level</h2>
               <p className="text-ash-600 text-sm mt-2">Higher levels pull longer verses and hide more of the text.</p>
             </div>
 
@@ -975,8 +975,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
                         onClick={() => startGame(pendingMode, level)}
                         className={`group relative flex flex-col gap-2 rounded-2xl border border-iron-800 bg-soot-900/50 p-5 text-left transition-all hover:bg-iron-800/40 ${ring}`}
                       >
-                        <div className="text-[10px] font-black uppercase tracking-[0.35em] opacity-80">Level</div>
-                        <h3 className="text-2xl font-black text-white">{cfg.label}</h3>
+                        <div className="text-[10px] font-black opacity-80">Level</div>
+                        <h3 className="text-2xl font-black text-ash-200">{cfg.label}</h3>
                         <p className="text-xs text-ash-500 leading-snug">{cfg.blurb}</p>
                       </button>
                     );
@@ -990,35 +990,35 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
         {appState === 'playing' && currentQuestion && (
           <div className="w-full flex flex-col items-center animate-in fade-in duration-500">
             <div className="w-full max-w-xs h-1 bg-neutral-900 rounded-full mb-8 overflow-hidden"><div className="h-full bg-gold-500 transition-all duration-500 ease-out" style={{ width: `${((currentLevel + (questionDone ? 1 : 0)) / Math.max(activeQuestions.length, 1)) * 100}%` }} /></div>
-            <div role="status" aria-live="polite" className="-mt-5 mb-3 h-5 text-xs font-black uppercase tracking-[0.3em]">
+            <div role="status" aria-live="polite" className="-mt-5 mb-3 h-5 text-xs font-black">
               {feedback === 'correct' && <span className="text-green-400">{missedCurrent ? 'Done' : 'Correct'}</span>}
               {feedback === 'incorrect' && <span className="text-red-400">Wrong</span>}
             </div>
             {feedback === 'incorrect' && (
-              <button type="button" onClick={runContinue} className="btn-primary mb-4 rounded-2xl px-6 py-3 text-sm font-black uppercase tracking-[0.2em]">Continue <span className="ml-1 text-[10px] opacity-70">↵ Enter</span></button>
+              <button type="button" onClick={runContinue} className="btn-primary mb-4 rounded-2xl px-6 py-3 text-sm font-black">Continue <span className="ml-1 text-[10px] opacity-70">↵ Enter</span></button>
             )}
 
             {currentQuestion.kind === 'blanks' && (
               <div className="w-full max-w-3xl rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
                 <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6 sm:p-8 text-center">
-                  <div className="mb-8"><span className="text-gold-400 font-mono text-xs uppercase tracking-widest bg-gold-700/15 px-3 py-1 rounded-full border border-gold-700/40">{currentQuestion.verse.ref}</span></div>
-                  <div className="mb-4 text-xs font-black uppercase tracking-[0.35em] text-ash-600">Blank {Math.min(blankGuesses.length + 1, currentQuestion.answers.length)} of {currentQuestion.answers.length}</div>
+                  <div className="mb-8"><span className="text-gold-400 font-mono text-xs bg-gold-700/15 px-3 py-1 rounded-full border border-gold-700/40">{currentQuestion.verse.ref}</span></div>
+                  <div className="mb-4 text-xs font-black text-ash-600">Blank {Math.min(blankGuesses.length + 1, currentQuestion.answers.length)} of {currentQuestion.answers.length}</div>
                   <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-relaxed mb-10">{currentQuestion.promptWords.map((word, index) => {
                     const blankIndex = currentQuestion.promptWords.slice(0, index + 1).filter((item) => item.startsWith('_____')).length - 1;
                     if (!word.startsWith('_____')) return `${word} `;
                     const guessedWord = blankIndex >= 0 ? blankGuesses[blankIndex] : undefined;
                     return `${guessedWord ?? word} `;
                   })}</div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{currentBlankOptions.map((opt, i) => <button key={`${opt}-${i}`} onClick={() => handleBlankChoice(opt)} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-medium border-2 transition-all ${feedback && opt.toLowerCase() === (currentQuestion.answers[blankGuesses.length] || '').toLowerCase() ? 'bg-green-600 border-green-500 text-white' : feedback === 'incorrect' && opt === picked ? 'bg-red-700/70 border-red-500 text-white' : 'bg-neutral-800 border-neutral-700 hover:border-gold-500'}`}>{opt}</button>)}</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{currentBlankOptions.map((opt, i) => <button key={`${opt}-${i}`} onClick={() => handleBlankChoice(opt)} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-medium border-2 transition-all ${feedback && opt.toLowerCase() === (currentQuestion.answers[blankGuesses.length] || '').toLowerCase() ? 'bg-green-600 border-green-500 text-ash-200' : feedback === 'incorrect' && opt === picked ? 'bg-red-700/70 border-red-500 text-ash-200' : 'bg-neutral-800 border-neutral-700 hover:border-gold-500'}`}>{opt}</button>)}</div>
                 </div>
               </div>
             )}
 
             {currentQuestion.kind === 'reference' && (
               <div className="w-full max-w-3xl bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-neutral-700 shadow-2xl text-center">
-                <div className="mb-8"><span className="text-purple-400 font-mono text-xs uppercase tracking-widest bg-purple-950/30 px-3 py-1 rounded-full border border-purple-900/50">Identify Reference</span></div>
+                <div className="mb-8"><span className="text-purple-400 font-mono text-xs bg-purple-950/30 px-3 py-1 rounded-full border border-purple-900/50">Identify Reference</span></div>
                 <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-relaxed mb-10">“{currentQuestion.prompt}”</div>
-                <div className="grid grid-cols-2 gap-3">{currentQuestion.options.map((opt, i) => <button key={i} onClick={() => handleAnswer(opt === currentQuestion.correct, opt)} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-mono font-bold border-2 transition-all ${feedback && opt === currentQuestion.correct ? 'bg-green-600 border-green-500 text-white' : feedback === 'incorrect' && opt === picked ? 'bg-red-700/70 border-red-500 text-white' : 'bg-neutral-800 border-neutral-700 hover:border-purple-500'}`}>{opt}</button>)}</div>
+                <div className="grid grid-cols-2 gap-3">{currentQuestion.options.map((opt, i) => <button key={i} onClick={() => handleAnswer(opt === currentQuestion.correct, opt)} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-mono font-bold border-2 transition-all ${feedback && opt === currentQuestion.correct ? 'bg-green-600 border-green-500 text-ash-200' : feedback === 'incorrect' && opt === picked ? 'bg-red-700/70 border-red-500 text-ash-200' : 'bg-neutral-800 border-neutral-700 hover:border-purple-500'}`}>{opt}</button>)}</div>
               </div>
             )}
 
@@ -1027,18 +1027,18 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
                 <div className="mb-4 text-sm font-black text-gold-400">{currentQuestion.verse.ref}</div>
                 <div className="w-full bg-neutral-900 min-h-[160px] p-6 rounded-2xl border-2 border-dashed border-neutral-700 mb-6 flex flex-wrap content-start gap-2 relative transition-all">
                   {builderState.selected.map((chunk, i) => <div key={`${chunk}-${i}`} className={`inline-flex items-center gap-1 rounded-lg border px-2 py-2 shadow-lg ${feedback === 'incorrect' ? (chunk === builderState.target[i] ? 'border-green-500/50 bg-green-500/15 text-green-100' : 'border-red-500/70 bg-red-500/25 text-red-100') : 'border-gold-500/30 bg-gold-500/15 text-gold-100'}`}><button type="button" onClick={() => handleBuilderMove(i, -1)} disabled={feedback !== null || i === 0} className="rounded-md border border-iron-800 bg-soot-900/50 px-2 py-1 text-[10px] font-black text-gold-300 disabled:cursor-not-allowed disabled:opacity-30">←</button><span className="px-1 py-1 font-medium">{chunk}</span><button type="button" onClick={() => handleBuilderMove(i, 1)} disabled={feedback !== null || i === builderState.selected.length - 1} className="rounded-md border border-iron-800 bg-soot-900/50 px-2 py-1 text-[10px] font-black text-gold-300 disabled:cursor-not-allowed disabled:opacity-30">→</button></div>)}
-                  {builderState.selected.length > 0 && !feedback && <button onClick={handleBuilderUndo} className="absolute bottom-4 right-4 text-xs text-ash-500 hover:text-white underline">Undo Last</button>}
+                  {builderState.selected.length > 0 && !feedback && <button onClick={handleBuilderUndo} className="absolute bottom-4 right-4 text-xs text-ash-500 hover:text-ash-200 underline">Undo Last</button>}
                 </div>
                 {feedback === 'incorrect' && (
                   <div role="status" className="mb-6 w-full rounded-2xl border border-green-600/40 bg-green-900/20 p-4 text-left">
-                    <div className="mb-1 text-[11px] font-black uppercase tracking-[0.25em] text-green-400">Correct order</div>
+                    <div className="mb-1 text-[11px] font-black text-green-400">Correct order</div>
                     <div className="font-serif text-lg text-ash-200">{currentQuestion.verse.text}</div>
                   </div>
                 )}
-                <div className="mb-3 text-xs font-black uppercase tracking-[0.3em] text-ash-600">Tap words below, then reorder the placed line</div>
+                <div className="mb-3 text-xs font-black text-ash-600">Tap words below, then reorder the placed line</div>
                 <div className="mb-4 flex items-center gap-3">
-                  <button onClick={handleBuilderConfirm} disabled={feedback !== null || builderState.scrambled.length > 0 || builderState.selected.length === 0} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black uppercase tracking-[0.2em] disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
-                  {builderState.scrambled.length === 0 && !feedback && <span className="text-xs font-black uppercase tracking-[0.25em] text-gold-400/80">Ready when you are</span>}
+                  <button onClick={handleBuilderConfirm} disabled={feedback !== null || builderState.scrambled.length > 0 || builderState.selected.length === 0} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
+                  {builderState.scrambled.length === 0 && !feedback && <span className="text-xs font-black text-gold-400/80">Ready when you are</span>}
                 </div>
                 <div className="flex flex-wrap justify-center gap-3">{builderState.scrambled.map((chunk, i) => <button key={`${chunk}-${i}`} onClick={() => handleBuilderClick(chunk)} disabled={feedback !== null} className="border border-gold-500/20 bg-neutral-800 px-4 py-3 rounded-xl font-medium text-ash-200 shadow-md transition-all hover:border-gold-500 hover:bg-neutral-700 active:scale-95">{chunk}</button>)}</div>
               </div>
@@ -1053,30 +1053,30 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
             <div className="max-w-md w-full bg-neutral-900 p-8 rounded-2xl border border-iron-800 text-center space-y-6 animate-in zoom-in duration-300">
               <Award className="w-16 h-16 text-yellow-400 mx-auto" />
               <div className="space-y-1">
-                <h2 className="text-3xl font-black text-white">Run Complete!</h2>
-                <p className="text-sm text-ash-500">You got <span className="font-black text-gold-400">{correctCount}</span> of <span className="font-black text-white">{totalQuestions}</span> verses correct.</p>
+                <h2 className="text-3xl font-black text-ash-200">Run Complete!</h2>
+                <p className="text-sm text-ash-500">You got <span className="font-black text-gold-400">{correctCount}</span> of <span className="font-black text-ash-200">{totalQuestions}</span> verses correct.</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-2xl border border-gold-500/20 bg-gold-700/12 p-4">
-                  <div className="text-[11px] font-black uppercase tracking-[0.25em] text-gold-400/80">Correct</div>
-                  <div className="mt-1 text-3xl font-black text-white">{correctCount}<span className="text-lg text-ash-600">/{totalQuestions}</span></div>
+                  <div className="text-[11px] font-black text-gold-400/80">Correct</div>
+                  <div className="mt-1 text-3xl font-black text-ash-200">{correctCount}<span className="text-lg text-ash-600">/{totalQuestions}</span></div>
                 </div>
                 <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                  <div className="text-[11px] font-black uppercase tracking-[0.25em] text-ash-500">Accuracy</div>
-                  <div className="mt-1 text-3xl font-black text-white">{accuracy}%</div>
+                  <div className="text-[11px] font-black text-ash-500">Accuracy</div>
+                  <div className="mt-1 text-3xl font-black text-ash-200">{accuracy}%</div>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
                 <div className="flex items-center justify-between">
                   <div className="text-left">
-                    <div className="text-[11px] font-black uppercase tracking-[0.25em] text-ash-500">Points</div>
-                    <div className="text-3xl font-black text-white">{score}</div>
+                    <div className="text-[11px] font-black text-ash-500">Points</div>
+                    <div className="text-3xl font-black text-ash-200">{score}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[11px] font-black uppercase tracking-[0.25em] text-ash-500">Best Streak</div>
-                    <div className="text-3xl font-black text-white">{bestStreak}x</div>
+                    <div className="text-[11px] font-black text-ash-500">Best Streak</div>
+                    <div className="text-3xl font-black text-ash-200">{bestStreak}x</div>
                   </div>
                 </div>
                 <div className="mt-3 border-t border-iron-800 pt-3 text-xs text-ash-600">
@@ -1096,15 +1096,15 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
           <div className="relative w-full max-w-3xl rounded-2xl border border-gold-500/30 bg-soot-900/85 shadow-2xl">
             <div className="flex items-center justify-between border-b border-iron-800 p-4">
               <div>
-                <div className="text-sm font-bold tracking-widest text-ash-200">VERSE</div>
-                <div className="mt-1 text-lg font-black text-white">{selectedVerse.ref}</div>
+                <div className="text-sm font-bold text-ash-200">VERSE</div>
+                <div className="mt-1 text-lg font-black text-ash-200">{selectedVerse.ref}</div>
               </div>
               <button type="button" onClick={() => setSelectedVerse(null)} className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-iron-800/40">CLOSE</button>
             </div>
             <div className="p-4 space-y-4">
               <div className="rounded-xl border border-iron-800 bg-soot-900/70 p-4 text-sm leading-7 text-ash-200">{selectedVerse.text}</div>
               <div className="rounded-xl border border-iron-800 bg-soot-900/50 p-4">
-                <div className="text-xs font-black uppercase tracking-[0.35em] text-ash-600">PREVIEW</div>
+                <div className="text-xs font-black text-ash-600">PREVIEW</div>
                 <div className="mt-2 text-sm text-ash-300">{generateVersePreview(selectedVerse.text)}</div>
               </div>
             </div>
@@ -1118,8 +1118,8 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
           <div className="relative w-full max-w-4xl rounded-2xl border border-gold-500/30 bg-soot-900/90 shadow-2xl">
             <div className="flex items-center justify-between border-b border-iron-800 p-4">
               <div>
-                <div className="text-sm font-bold tracking-widest text-ash-200">LOADED VERSES</div>
-                <div className="mt-1 text-lg font-black text-white">{activeSet.title}</div>
+                <div className="text-sm font-bold text-ash-200">LOADED VERSES</div>
+                <div className="mt-1 text-lg font-black text-ash-200">{activeSet.title}</div>
                 <div className="text-xs text-ash-500">{activeSet.verses.length} passages loaded</div>
               </div>
               <button type="button" onClick={() => setShowAllVerses(false)} className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-iron-800/40">CLOSE</button>
