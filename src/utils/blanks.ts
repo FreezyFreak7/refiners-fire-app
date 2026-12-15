@@ -50,7 +50,14 @@ export const matchCase = (word: string, model: string) => {
  * word, and the result is always at least one index that has letters in it.
  */
 export function pickBlankIndexes(words: string[], count: number, rand: () => number = Math.random): number[] {
-  const cleaned = words.map(cleanWord);
+  // Words joined by hyphens or dashes ("mother-in-law", "people--that") would lose their join in
+  // the answer, so they are not blanked unless nothing else is possible.
+  const picked = pickIndexes(words, count, rand, true);
+  return picked.length > 0 ? picked : pickIndexes(words, count, rand, false);
+}
+
+function pickIndexes(words: string[], count: number, rand: () => number, skipJoined: boolean): number[] {
+  const cleaned = words.map((w) => (skipJoined && /[-–—]/.test(w) ? '' : cleanWord(w)));
   const freq = new Map<string, number>();
   cleaned.forEach((c) => { if (c) freq.set(lower(c), (freq.get(lower(c)) ?? 0) + 1); });
 
@@ -94,18 +101,34 @@ const isCapitalised = (w: string) => /^[A-Z]/.test(w);
 export function buildWordPool(texts: string[]): string[] {
   const common = new Set<string>();
   const names = new Set<string>();
+  const counts = new Map<string, number>();
   for (const text of texts) {
     text.split(/\s+/).forEach((raw, i, all) => {
+      if (/[-–—]/.test(raw)) return; // joined words lose their join once cleaned
       const c = cleanWord(raw);
       const key = lower(c);
       if (key.length < 4 || STOPWORDS.has(key)) return;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
       const sentenceStart = i === 0 || /[.!?:"“]$/.test(all[i - 1] ?? '');
       if (isCapitalised(c) && !sentenceStart) names.add(key);
       else if (!isCapitalised(c)) common.add(key);
     });
   }
-  return [...common, ...[...names].filter((n) => !common.has(n)).map((n) => n.charAt(0).toUpperCase() + n.slice(1))];
+  const pool = [...common, ...[...names].filter((n) => !common.has(n)).map((n) => n.charAt(0).toUpperCase() + n.slice(1))];
+  frequencies.set(pool, counts);
+  return pool;
 }
+
+/** How often each pool word occurs in the text the pool was built from (keyed by lowercase word). */
+const frequencies = new WeakMap<string[], Map<string, number>>();
+
+const SUFFIXES = ['ing', 'ed', 'ly', 'eth', 'est', 'er', 's'];
+/** A rough word-shape class, so "fought" is offered next to other past-tense words, not "hinged". */
+const shape = (w: string) => {
+  const l = lower(w).replace(/'s$/, 's');
+  if (l.endsWith('ss')) return '';
+  return SUFFIXES.find((s) => l.endsWith(s) && l.length > s.length + 2) ?? '';
+};
 
 const shuffle = <T,>(items: T[], rand: () => number) => {
   const next = [...items];
@@ -137,14 +160,34 @@ export function pickDistractors(
   const answerIsCap = isCapitalised(answer) && answer !== answer.toUpperCase();
   const names = pool.filter((w) => isCapitalised(w) && usable(w));
   const commons = pool.filter((w) => !isCapitalised(w) && usable(w));
-  const candidates = answerIsCap ? [...shuffle(names, rand), ...shuffle(commons, rand)] : shuffle(commons, rand);
-  const close = candidates.filter((w) => Math.abs(w.length - ans.length) <= 2);
-  const far = candidates.filter((w) => Math.abs(w.length - ans.length) > 2);
+  // A capitalised answer is a name only if the pool knows it as one; otherwise it just starts a sentence.
+  const answerIsName = answerIsCap && pool.includes(ans.charAt(0).toUpperCase() + ans.slice(1));
+  const candidates = answerIsName && names.length >= n * 4 ? names : answerIsCap ? [...names, ...commons] : commons;
   const lowerOut = (w: string) => lower(w);
   const fallback = shuffle(FALLBACK_WORDS.filter(usable), rand);
 
+  const counts = frequencies.get(pool);
+  const logFreq = (w: string) => Math.log(1 + (counts?.get(lower(w)) ?? 1));
+  const ansLog = logFreq(answer);
+  const ansShape = shape(answer);
+  const ansPossessive = /'s$/i.test(answer);
+  // Closer in length, how common the word is, and word shape = a more believable wrong option.
+  // A little randomness keeps the same answer from always getting the same company.
+  const score = (w: string) =>
+    -Math.abs(w.length - ans.length) * 0.6 -
+    Math.abs(logFreq(w) - ansLog) * 1.2 +
+    (shape(w) === ansShape ? 1.5 : -1.5) -
+    (/'s$/i.test(w) !== ansPossessive ? 3 : 0) +
+    rand() * 1.5;
+  // Rank only the plausible length band when there is plenty to choose from (the pool can be 14k words).
+  const band = candidates.filter((w) => Math.abs(w.length - ans.length) <= 2);
+  const ranked = (band.length >= 40 ? band : candidates)
+    .map((w) => ({ w, s: score(w) }))
+    .sort((a, b) => b.s - a.s)
+    .map((x) => x.w);
+
   const out: string[] = [];
-  for (const w of [...close, ...far, ...fallback]) {
+  for (const w of [...ranked, ...fallback]) {
     if (out.length >= n) break;
     if (!out.some((o) => lowerOut(o) === lowerOut(w))) out.push(w);
   }

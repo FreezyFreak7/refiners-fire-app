@@ -1,5 +1,5 @@
 import type { BibleData } from './bible';
-import { buildQuestion, collectCandidates, shuffle, type GenQuestion } from './questionGen';
+import { buildQuestion, collectCandidates, shuffle, wordPoolFor, type GenQuestion } from './questionGen';
 
 /**
  * The daily challenge is the SAME set of questions for everyone on a given UTC day — that is what
@@ -67,11 +67,12 @@ export function generateDailyQuestions(
   const rng = mulberry32(hashString(key));
   const candidates = collectCandidates(data);
   if (!candidates.length) return [];
+  const pool = wordPoolFor(data);
 
   const questions: DailyQuestion[] = [];
   for (const candidate of shuffle(candidates, rng)) {
     if (questions.length >= count) break;
-    const q = buildQuestion(candidate, rng);
+    const q = buildQuestion(candidate, rng, undefined, pool);
     if (q && q.correctIndex >= 0) questions.push(q);
   }
   return questions;

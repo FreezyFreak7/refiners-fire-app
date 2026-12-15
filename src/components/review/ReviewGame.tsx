@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Flame, Snowflake, Sprout } from 'lucide-react';
 import { loadBible } from '../../utils/bible';
-import { buildQuestion, collectCandidates, shuffle, type Candidate, type GenQuestion } from '../../utils/questionGen';
+import { buildQuestion, collectCandidates, shuffle, wordPoolFor, type Candidate, type GenQuestion } from '../../utils/questionGen';
 import { PATH_UNITS } from '../../data/pathUnits';
 import { chapters } from '../../data/chapters';
 import { dueReviewIds, recordReviewResult } from '../../utils/pathProgress';
@@ -54,6 +54,7 @@ const ReviewGame: React.FC<Props> = ({ onBack, onRecord }) => {
       if (!live) return;
       const due = dueReviewIds().slice(0, RUN);
       const all = collectCandidates(data);
+      const pool = wordPoolFor(data);
       const questions: RQ[] = [];
       // Spread the five cards across the due passages, one each in turn.
       const pools = due.map((id) => ({ id, left: shuffle(candidatesFor(id, all), Math.random) })).filter((p) => p.left.length);
@@ -64,7 +65,7 @@ const ReviewGame: React.FC<Props> = ({ onBack, onRecord }) => {
           if (questions.length >= RUN) break;
           const cand = p.left.pop();
           if (!cand) continue;
-          const q = buildQuestion(cand, Math.random);
+          const q = buildQuestion(cand, Math.random, undefined, pool);
           if (q) questions.push({ ...q, stepId: p.id });
         }
       }

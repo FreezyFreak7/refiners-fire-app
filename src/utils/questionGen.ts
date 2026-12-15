@@ -1,4 +1,5 @@
 import { listBooks, type BibleData } from './bible';
+import { buildWordPool, matchCase, pickBlankIndexes, pickDistractors } from './blanks';
 
 /**
  * Shared fill-in-the-blank question generation, used by every challenge mode. A question is a
@@ -33,7 +34,6 @@ export interface Candidate {
 }
 
 const clean = (word: string) => word.replace(/[^A-Za-z']/g, '');
-const PAD_OPTIONS = ['faith', 'grace', 'mercy', 'glory', 'kingdom', 'spirit', 'covenant', 'righteous'];
 
 export function shuffle<T>(items: T[], rng: () => number): T[] {
   const next = [...items];
@@ -62,14 +62,33 @@ export function collectCandidates(data: BibleData): Candidate[] {
   return out;
 }
 
+const poolCache = new WeakMap<BibleData, string[]>();
+
+/** Wrong-option words drawn from the whole Bible, built once per loaded text. */
+export function wordPoolFor(data: BibleData): string[] {
+  let pool = poolCache.get(data);
+  if (!pool) {
+    const texts: string[] = [];
+    for (const book of listBooks(data)) for (const ch of Object.values(data[book])) texts.push(...Object.values(ch));
+    pool = buildWordPool(texts);
+    poolCache.set(data, pool);
+  }
+  return pool;
+}
+
 /**
  * Builds a fill-in question. If `forcedIndex` is given (an author choosing the word), that word is
- * blanked; otherwise a decent-length word is picked at random via `rng`.
+ * blanked; otherwise a good word is picked via `rng` (never one that appears twice in the verse,
+ * never filler).
+ *
+ * The three wrong options come from OTHER verses (`pool`, see `wordPoolFor`), never from the verse on
+ * screen, so the answer can't be found by spotting the one option that is missing from the text.
  */
 export function buildQuestion(
   candidate: Candidate,
   rng: () => number,
   forcedIndex?: number,
+  pool: string[] = [],
 ): GenQuestion | null {
   const { words } = candidate;
 
@@ -78,45 +97,23 @@ export function buildQuestion(
     if (!clean(words[forcedIndex] ?? '')) return null;
     targetIndex = forcedIndex;
   } else {
-    // Blankable words: real words of decent length, not the first (often a name or "The").
-    const blankable = words
-      .map((word, index) => ({ index, clean: clean(word) }))
-      .filter((w) => w.index > 0 && w.clean.length >= 4);
-    if (!blankable.length) return null;
-    targetIndex = blankable[Math.floor(rng() * blankable.length)].index;
+    const [picked] = pickBlankIndexes(words, 1, rng);
+    if (picked === undefined || !clean(words[picked])) return null;
+    targetIndex = picked;
   }
 
-  const target = { index: targetIndex, clean: clean(words[targetIndex]) };
-  const answer = target.clean;
-
-  const distractorPool = words
-    .map(clean)
-    .filter((w) => w.length >= 4 && w.toLowerCase() !== answer.toLowerCase());
-
-  const distractors: string[] = [];
-  for (const word of shuffle([...new Set(distractorPool)], rng)) {
-    if (distractors.length >= 3) break;
-    if (!distractors.some((d) => d.toLowerCase() === word.toLowerCase())) distractors.push(word);
-  }
-  for (const pad of shuffle([...PAD_OPTIONS], rng)) {
-    if (distractors.length >= 3) break;
-    if (
-      pad.toLowerCase() !== answer.toLowerCase() &&
-      !distractors.some((d) => d.toLowerCase() === pad.toLowerCase())
-    ) {
-      distractors.push(pad);
-    }
-  }
+  const answer = clean(words[targetIndex]);
+  const distractors = pickDistractors(answer, words.join(' '), pool, 3, rng);
 
   const promptWords = [...words];
-  promptWords[target.index] = '_____';
+  promptWords[targetIndex] = '_____';
 
-  const options = shuffle([answer, ...distractors], rng);
+  const options = shuffle([answer, ...distractors.map((d) => matchCase(d, answer))], rng);
   return {
     reference: candidate.reference,
     prompt: promptWords.join(' '),
     options,
     correctIndex: options.findIndex((o) => o.toLowerCase() === answer.toLowerCase()),
-    blankIndex: target.index,
+    blankIndex: targetIndex,
   };
 }

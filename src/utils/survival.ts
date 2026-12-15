@@ -1,5 +1,5 @@
 import type { BibleData } from './bible';
-import { buildQuestion, collectCandidates, shuffle, type GenQuestion } from './questionGen';
+import { buildQuestion, collectCandidates, shuffle, wordPoolFor, type Candidate, type GenQuestion } from './questionGen';
 
 /**
  * The Furnace: endless survival. Unlike the daily challenge, each run is personal, so questions
@@ -26,27 +26,32 @@ export function timeForStreak(streak: number): number {
  * long run keeps going without repeating a verse until every eligible verse has been seen once.
  */
 export class SurvivalDeck {
-  private deck: GenQuestion[] = [];
+  // Verses are shuffled up front but turned into questions one at a time, so a run does not pay for
+  // building thousands of questions it will never reach.
+  private deck: Candidate[] = [];
   private pointer = 0;
   private readonly data: BibleData;
   private readonly rng: () => number;
+  private readonly pool: string[];
 
   constructor(data: BibleData, rng: () => number = Math.random) {
     this.data = data;
     this.rng = rng;
+    this.pool = wordPoolFor(data);
     this.reshuffle();
   }
 
   private reshuffle() {
-    const candidates = collectCandidates(this.data);
-    this.deck = shuffle(candidates, this.rng)
-      .map((c) => buildQuestion(c, this.rng))
-      .filter((q): q is GenQuestion => q !== null && q.correctIndex >= 0);
+    this.deck = shuffle(collectCandidates(this.data), this.rng);
     this.pointer = 0;
   }
 
   next(): GenQuestion {
-    if (this.pointer >= this.deck.length) this.reshuffle();
-    return this.deck[this.pointer++];
+    for (let guard = 0; guard < 1000; guard += 1) {
+      if (this.pointer >= this.deck.length) this.reshuffle();
+      const q = buildQuestion(this.deck[this.pointer++], this.rng, undefined, this.pool);
+      if (q && q.correctIndex >= 0) return q;
+    }
+    throw new Error('Could not build a question from the Bible text.');
   }
 }
