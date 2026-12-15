@@ -257,7 +257,7 @@ const PathHome: React.FC<PathHomeProps> = ({
   };
 
   const practiceCard = sel && (
-    <div key={sel.id} className="pip-rise relative z-10 mx-3 mt-5 rounded-[20px] border-2 bg-white p-4" style={{ borderColor: C.line, borderBottomWidth: 5 }}>
+    <div key={`practice-${sel.id}`} className="pip-rise relative z-10 mx-3 mt-5 rounded-[20px] border-2 bg-white p-4" style={{ borderColor: C.line, borderBottomWidth: 5 }}>
       <div style={{ ...fredoka, fontWeight: 700, fontSize: 19, color: C.ink }}>Practise {sel.source.kind === 'book' ? sel.title : sel.ref}</div>
       <div className="mt-2 flex flex-col gap-2">
         {MODES.map((m, i) => (

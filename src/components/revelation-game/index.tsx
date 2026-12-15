@@ -2,10 +2,11 @@ import { ProgressPill, FeedbackSheet } from '../ui/Pippin';
 import React, { useState, useEffect, useRef } from 'react';
 import { Flame, Award, BookOpen, Layers, Home, Scroll, Mail, Megaphone, Droplet, Scale, Sun, Sword, Search, Users, Radio, Trophy, ArrowRight, ArrowLeft, Key, ChevronRight, Sprout } from 'lucide-react';
 import { doc, setDoc, onSnapshot, updateDoc, getDoc, deleteField } from 'firebase/firestore';
+import { saveLiveGame } from '../../utils/liveGames';
 
 import { db } from '../../utils/firebase';
 import { APP_ID } from '../../utils/appConfig';
-import { subscribeQuizzes, validateQuiz, type Quiz, type QuizQuestion } from '../../utils/quiz';
+import { subscribeQuizzes, validateQuiz, type Quiz } from '../../utils/quiz';
 import { expandedGameData as gameData } from '../../data/expandedGameDataSource';
 import { acts } from '../../data/acts';
 import { chapters } from '../../data/chapters';
@@ -21,8 +22,6 @@ import {
   booksForSource,
   buildClassQuizPool,
   buildLibraryPool,
-  buildBuilder,
-  scrambleChunks,
   MULTI_BLANK_SEPARATOR,
   roomQuestionMs,
   ROOM_SOURCE_LABELS,
@@ -31,142 +30,23 @@ import {
   type RoomSource,
 } from '../../utils/roomQuestions';
 
-type Difficulty = 'easy' | 'normal' | 'sealed';
-
-const revelationDifficultyConfig: Record<Difficulty, { label: string; blurb: string; accent: string; options: number }> = {
-  easy: { label: 'Easy', blurb: 'Fewer answer choices to weigh.', accent: 'green', options: 3 },
-  normal: { label: 'Normal', blurb: 'A balanced set of choices.', accent: 'orange', options: 4 },
-  sealed: { label: 'Sealed', blurb: 'Every decoy is in play.', accent: 'red', options: 6 },
-};
-
-type SpeedKey = 'slow' | 'fast' | 'lightning';
-
-// Online-mode answer timer. Faster answers earn a bigger speed bonus on top of the base.
-const SPEED_SETTINGS: Record<SpeedKey, { label: string; blurb: string; seconds: number }> = {
-  slow: { label: 'Slow', blurb: '20s per question', seconds: 20 },
-  fast: { label: 'Fast', blurb: '12s per question', seconds: 12 },
-  lightning: { label: 'Lightning', blurb: '6s per question', seconds: 6 },
-};
-
-const MP_BASE_POINTS = 50;
-const MP_SPEED_BONUS = 50;
-const MP_MAX_VERSES = 50;
-
-/**
- * Only questions tied to an explicit chapter:verse reference are used. Anything without one is
- * interpretive rather than something Scripture states outright (e.g. "seven symbolizes
- * completeness"), and this game only asks what the text actually says.
- */
-const isVerseQuestion = (q: { verse?: unknown }) =>
-  typeof q?.verse === 'string' && /^\d+:\d+/.test(q.verse);
-
-const verseBlanks = (key: string) => (gameData[key]?.blanks || []).filter(isVerseQuestion);
-
-// Every verse reference used anywhere in the Revelation set ("1:8", "21:4", ...), for Reference decoys.
-const ALL_REV_REFS: string[] = [...new Set(Object.keys(gameData).flatMap((key) => verseBlanks(key).map((q: any) => q.verse as string)))];
-
-// Every answer word across Revelation, for padding blank options on levels that want more choices
-// than a question was authored with (Sealed asks for 6; the data has 4).
-const ALL_REV_ANSWERS: string[] = [...new Set(Object.keys(gameData).flatMap((key) => verseBlanks(key).flatMap((q: any) => [q.blank, ...(q.options || [])] as string[])))];
-
-const chapterOf = (ref: string) => ref.split(':')[0];
-
-/** Wrong references that look plausible: real Revelation refs, half from the same chapter if possible. */
-const referenceDecoys = (correct: string, count: number): string[] => {
-  const others = ALL_REV_REFS.filter((r) => r !== correct);
-  const sameChapter = shuffleArray(others.filter((r) => chapterOf(r) === chapterOf(correct)));
-  const elsewhere = shuffleArray(others.filter((r) => chapterOf(r) !== chapterOf(correct)));
-  const half = Math.ceil(count / 2);
-  const picked = [...sameChapter.slice(0, half), ...elsewhere].slice(0, count);
-  return picked.length >= count ? picked : [...picked, ...sameChapter.slice(half)].slice(0, count);
-};
-
-/** Authored wrong options first, then other Revelation answers not visible in this verse. */
-const blankDistractors = (q: any, count: number): string[] => {
-  const visible = `${q.textBefore || ''} ${q.textAfter || ''}`.toLowerCase();
-  const authored = (q.options || []).filter((opt: string) => opt !== q.blank);
-  const extra = shuffleArray(ALL_REV_ANSWERS.filter((w) =>
-    w !== q.blank && !authored.includes(w) && !visible.includes(w.toLowerCase())));
-  return [...shuffleArray(authored), ...extra].slice(0, count);
-};
-
-const joinVerse = (...parts: string[]) => parts.join(' ').replace(/\s+([.,;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
-
-// How many verse questions the selected Revelation chapter has — used to cap the verse slider.
-const chapterVerseCount = (chapterId: string) => verseBlanks(chapterId).length;
-
-// Build the shared question list for an online round from the selected chapter only. Options are pre-shuffled here so
-// every player renders the identical set in the identical order (the host writes this to the
-// session and all clients read it back). Emits the same `choice` shape as every other source so
-// the room has a single renderer, with the verse reference shown above each question.
-const buildMpQuestionPool = (chapterId: string, count: number, mode: 'blanks' | 'builder' = 'blanks'): RoomQuestion[] => {
-  // Only the selected chapter's verses: never pad with other chapters, even if that means
-  // fewer questions than the slider asked for.
-  const target = Math.max(1, Math.min(count, verseBlanks(chapterId).length));
-  const combined = shuffleArray(verseBlanks(chapterId)).slice(0, target);
-  if (mode === 'builder') {
-    const built = combined
-      .map((q: any) => buildBuilder(`${q.textBefore || ''} ${q.blank} ${q.textAfter || ''}`, `Rev ${q.verse}`))
-      .filter((q): q is RoomQuestion => q !== null);
-    if (built.length) return shuffleArray(built);
-  }
-  return shuffleArray(
-    combined.map((q: any) => {
-      const prompt = `${q.textBefore || ''} _____ ${q.textAfter || ''}`.replace(/\s+/g, ' ').trim();
-      return {
-        kind: 'choice' as const,
-        prompt,
-        verse: `Rev ${q.verse}`,
-        options: shuffleArray([q.blank, ...((q.options || []).filter((opt: any) => opt !== q.blank))]),
-        blank: q.blank,
-        explanation: '',
-      };
-    })
-  );
-};
-
-/**
- * Converts a player's custom quiz into the room's question shape. Both verse blanks and quiz
- * questions carry `blank` = the correct answer string, so mpSubmitAnswer, the timer and the speed
- * bonus all work on either without branching. `kind` only drives how the question renders.
- *
- * The questions are copied into the session doc at start: players can't read the host's private
- * quiz, and embedding them guarantees everyone sees the identical set in the identical order.
- */
-/**
- * The room only supports pick-an-option answering, so type-the-word (free text), verse-builder
- * (reorder) and multi-blank fill-ins can't be played live — only these convert.
- */
-const roomPlayable = (q: QuizQuestion) =>
-  q.kind === 'mc' || q.kind === 'tf' || q.kind === 'builder' || (q.kind === 'blanks' && q.blankIndexes.length === 1);
-
-/** How many of a quiz's questions can actually be hosted in a room. */
-const roomPlayableCount = (quiz: Quiz) => quiz.questions.filter(roomPlayable).length;
-
-const quizToRoomQuestions = (quiz: Quiz) =>
-  shuffleArray(quiz.questions).flatMap((q: QuizQuestion) => {
-    if (!roomPlayable(q)) return [];
-
-    const base = {
-      kind: 'choice',
-      prompt: q.prompt,
-      verse: q.reference || '',
-      explanation: q.explanation || '',
-    };
-    if (q.kind === 'mc') {
-      return [{ ...base, options: shuffleArray(q.options.filter((o) => o.trim())), blank: q.options[q.correctIndex] }];
-    }
-    if (q.kind === 'blanks') {
-      return [{ ...base, options: shuffleArray(q.options), blank: q.answers[0] }];
-    }
-    if (q.kind === 'builder') {
-      return [{ kind: 'builder', prompt: q.prompt || 'Put the verse in order.', verse: q.reference || '', explanation: q.explanation || '', chunks: scrambleChunks(q.chunks), blank: q.chunks.join(' ') }];
-    }
-    if (q.kind === 'tf') {
-      return [{ ...base, options: ['True', 'False'], blank: q.isTrue ? 'True' : 'False' }];
-    }
-    return [];
-  });
+import {
+  type Difficulty,
+  revelationDifficultyConfig,
+  type SpeedKey,
+  SPEED_SETTINGS,
+  MP_BASE_POINTS,
+  MP_SPEED_BONUS,
+  MP_MAX_VERSES,
+  isVerseQuestion,
+  referenceDecoys,
+  blankDistractors,
+  joinVerse,
+  buildMpQuestionPool,
+  roomPlayableCount,
+  quizToRoomQuestions,
+} from './roomHelpers';
+import HostSetup from './HostSetup';
 
 const modeLabels: Record<string, string> = {
   blanks: 'Fill the Blank',
@@ -415,6 +295,17 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
     if (lobbyReturnToMainMenu) onBack(); else setAppState('actSelect');
   };
 
+  // Navigating away without pressing Leave (side nav, logo) unmounts this screen: drop the seat then too.
+  const seatRef = useRef<{ uid?: string; roomCode: string }>({ roomCode: '' });
+  seatRef.current = { uid: user?.uid, roomCode: appState === 'multiplayer_room' ? roomCode : '' };
+  useEffect(() => () => {
+    const { uid, roomCode: code } = seatRef.current;
+    if (uid && code && db) {
+      updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'sessions', code), { [`players.${uid}`]: deleteField() }).catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (appState === 'multiplayer_room' && roomCode && db) {
       const sessionRef = doc(db as any, 'artifacts', appId, 'public', 'data', 'sessions', roomCode);
@@ -528,7 +419,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
       const books = roomData.book && libraryBooks.includes(roomData.book) ? [roomData.book] : libraryBooks;
       questions = buildLibraryPool(bibleData, books, (roomData.libraryMode as LibraryMode) || 'blanks', count);
     }
-    if (!questions.length) return setMpError('That round has no questions.');
+    if (!questions.length) return setMpError('That game has no questions.');
     setMpError(null);
 
     await updateDoc(sessionRef, { status: 'playing', questionIndex: 0, phase: 'question', totalQuestions: questions.length, questions });
@@ -580,7 +471,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
   };
 
   // End-of-game return: send the whole group back to the waiting room (same room code),
-  // reset scores and progress so the host can set up and start another round.
+  // reset scores and progress so the host can set up and start another game.
   const mpReturnToRoom = async () => {
     if (!roomData) return;
     const sessionRef = doc(db as any, 'artifacts', appId, 'public', 'data', 'sessions', roomCode);
@@ -646,6 +537,42 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
     if (mpHold) { setMpHold(false); return; }
     if (isHost && roomData?.phase === 'scoreboard') mpNextQuestion();
   });
+  // On the host's setup screen Enter starts the game, unless a control has focus (so Tab + Enter still picks options).
+  const startActive = appState === 'multiplayer_room' && isHost && roomData?.status === 'waiting';
+  useEffect(() => {
+    if (!startActive) return;
+    const since = Date.now();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (Date.now() - since < 350) return;
+      const t = e.target as HTMLElement | null;
+      if (t && ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName)) return;
+      e.preventDefault();
+      mpStartGame();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  // D: when a game ends, the host (if signed in) keeps a record of it.
+  const savedGameRef = useRef(false);
+  useEffect(() => {
+    if (roomData?.status !== 'finished') { savedGameRef.current = false; return; }
+    if (!isHost || !isMember || !user?.uid || savedGameRef.current) return;
+    savedGameRef.current = true;
+    const s: RoomSource = roomData.source || 'revelation';
+    const label =
+      s === 'quiz' ? roomData.quizName || 'Custom quiz'
+      : s === 'class' ? (CLASS_QUIZZES.find((q) => q.id === roomData.classQuizId) || CLASS_QUIZZES[0])?.name || 'Class quiz'
+      : s === 'revelation' ? 'Revelation'
+      : `${ROOM_SOURCE_LABELS[s]}${roomData.book ? ` (${roomData.book})` : ''}`;
+    const players = (Object.values(roomData.players || {}) as any[])
+      .map((p) => ({ name: String(p?.name || 'Player'), score: Number(p?.score) || 0 }))
+      .sort((a, b) => b.score - a.score);
+    saveLiveGame(user.uid, { code: roomCode, label, questions: activeQuestions.length, players }).catch(() => { savedGameRef.current = false; });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomData?.status]);
+
   const leaveSolo = () => { if (fromPath) onBack(); else setAppState('chapterSelect'); };
   useEnterKey(appState === 'finished', leaveSolo);
 
@@ -842,136 +769,32 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
             <div className="inline-block rounded-[20px] border-2 border-b-[6px] px-10 py-4" style={{ background: '#E9F8EE', borderColor: '#3DBE6B' }}><div className="text-xs font-extrabold tracking-[.1em] text-forge-400">ROOM CODE</div><div className="font-display text-6xl font-bold leading-tight tracking-widest text-ash-200">{roomCode}</div></div>
             <div><button onClick={shareRoomLink} className="btn-secondary px-6 py-2.5 font-display text-base">{linkCopied ? 'Link copied!' : 'Share invite link'}</button></div>
             <div className="space-y-2"><h3 className="font-display text-lg font-bold text-ash-200">Players joined</h3><div className="flex flex-wrap gap-2 justify-center">{(Object.values(roomData.players || {}) as any[]).map((p: any, i: any) => (<span key={i} className="rounded-full border-2 border-b-4 border-iron-800 bg-white px-4 py-1 font-display text-base font-semibold text-ash-200">{p.name}</span>))}</div></div>
-            {isHost ? (() => {
-              const source: RoomSource = roomData.source || 'revelation';
-              const isLibrary = source !== 'revelation' && source !== 'quiz' && source !== 'class';
-              const libraryBooks = isLibrary && bibleData ? booksForSource(bibleData, source) : [];
-              const pickedBook: string = isLibrary && roomData.book && libraryBooks.includes(roomData.book) ? roomData.book : '';
-              const pickedBookVerses = pickedBook && bibleData
-                ? Object.values(bibleData[pickedBook]).reduce((n: number, ch: any) => n + Object.keys(ch).length, 0)
-                : Infinity;
-              const sliderMax = source === 'revelation'
-                ? Math.max(1, Math.min(MP_MAX_VERSES, chapterVerseCount(roomData.chapterId || 'rev1')))
-                : Math.max(1, Math.min(MP_MAX_VERSES, pickedBookVerses));
-              const sliderValue = Math.min(mpVerseCount, sliderMax);
-              const contentOptions: RoomSource[] = ['revelation', 'old_testament', 'new_testament', 'gospels', 'alpha_omega', ...(CLASS_QUIZZES.length ? (['class'] as RoomSource[]) : []), ...(hostableQuizzes.length ? (['quiz'] as RoomSource[]) : [])];
-              return (<div className="space-y-4">
-              {/* What the room plays: any Bible library, one of the host's quizzes, or Revelation. */}
-              <div className="plate p-4 text-left">
-                <label className="mb-3 block font-display text-lg font-bold text-ash-200">Content</label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {contentOptions.map((key) => {
-                    const active = source === key;
-                    return (
-                      <button key={key} type="button" onClick={() => mpSelectSource(key)} className={`opt p-3 text-sm font-extrabold ${active ? 'opt-correct' : ''}`}>{ROOM_SOURCE_LABELS[key]}</button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {source === 'quiz' && (
-                <div className="plate p-4 text-left">
-                  <label className="mb-3 block font-display text-lg font-bold text-ash-200">Select Quiz</label>
-                  <select className="w-full rounded-xl border-2 border-iron-800 bg-white p-3 text-base font-bold text-ash-200 outline-none focus:border-ember-500" onChange={(e) => mpSelectQuiz(e.target.value)} value={roomData.quizId || ''}>
-                    {hostableQuizzes.map((q) => <option key={q.id} value={q.id}>{q.name} ({roomPlayableCount(q)})</option>)}
-                  </select>
-                  {(() => {
-                    const picked = hostableQuizzes.find((q) => q.id === roomData.quizId);
-                    const skipped = picked ? picked.questions.length - roomPlayableCount(picked) : 0;
-                    return (
-                      <div className="mt-3 text-sm font-bold text-ash-400">
-                        Shared with everyone in the room.
-                        {skipped > 0 && ` ${skipped} question${skipped === 1 ? '' : 's'} (type-the-word or multi-blank) can't play in a live room yet and will be skipped.`}
-                      </div>
-                    );
-                  })()}
-                </div>
-              )}
-
-              {source === 'class' && (() => {
-                const picked = CLASS_QUIZZES.find((q) => q.id === roomData.classQuizId) || CLASS_QUIZZES[0];
-                const builders = picked.questions.filter((q) => q.kind === 'builder').length;
-                return (
-                  <div className="plate p-4 text-left">
-                    <label className="mb-3 block font-display text-lg font-bold text-ash-200">Select Class Quiz</label>
-                    <select className="w-full rounded-xl border-2 border-iron-800 bg-white p-3 text-base font-bold text-ash-200 outline-none focus:border-ember-500" onChange={(e) => mpSelectClassQuiz(e.target.value)} value={picked.id}>
-                      {CLASS_QUIZZES.map((q) => <option key={q.id} value={q.id}>{q.name} ({q.questions.length})</option>)}
-                    </select>
-                    <div className="mt-3 text-sm font-bold text-ash-400">{picked.questions.length - builders} fill in the blanks and {builders} verse builders, in passage order. Verse builders get extra time.</div>
-                  </div>
-                );
-              })()}
-
-              {source === 'revelation' && (
-                <div className="plate p-4 text-left"><label className="mb-3 block font-display text-lg font-bold text-ash-200">Select Chapter</label><select className="w-full rounded-xl border-2 border-iron-800 bg-white p-3 text-base font-bold text-ash-200 outline-none focus:border-ember-500" onChange={(e) => mpSelectChapter(e.target.value)} value={roomData.chapterId || 'rev1'}>{chapters.map((c: any) => <option key={c.id} value={c.id}>{c.title} ({c.ref})</option>)}</select></div>
-              )}
-
-              {isLibrary && libraryBooks.length > 1 && (
-                <div className="plate p-4 text-left">
-                  <label className="mb-3 block font-display text-lg font-bold text-ash-200">Book</label>
-                  <select className="w-full rounded-xl border-2 border-iron-800 bg-white p-3 text-base font-bold text-ash-200 outline-none focus:border-ember-500" onChange={(e) => mpSelectBook(e.target.value)} value={pickedBook}>
-                    <option value="">All books in {ROOM_SOURCE_LABELS[source]}</option>
-                    {libraryBooks.map((b) => <option key={b} value={b}>{b}</option>)}
-                  </select>
-                </div>
-              )}
-
-              {(isLibrary || source === 'revelation') && (
-                <div className="plate p-4 text-left">
-                  <label className="mb-3 block font-display text-lg font-bold text-ash-200">Game Mode</label>
-                  <div className={`grid gap-2 ${source === 'revelation' ? 'grid-cols-2' : 'grid-cols-3'}`}>
-                    {([['blanks', 'Fill Blanks'], ['builder', 'Verse Builder'], ['reference', 'Reference']] as const).filter(([key]) => !(source === 'revelation' && key === 'reference')).map(([key, label]) => {
-                      const active = (roomData.libraryMode || 'blanks') === key;
-                      return (
-                        <button key={key} type="button" onClick={() => mpSelectLibraryMode(key)} className={`opt p-3 text-base font-extrabold ${active ? 'opt-correct' : ''}`}>{label}</button>
-                      );
-                    })}
-                  </div>
-                  <div className="mt-3 text-sm font-bold text-ash-400">{(roomData.libraryMode || 'blanks') === 'reference' ? 'Read a verse and name its reference.' : roomData.libraryMode === 'builder' ? 'Tap the pieces back into the right order.' : 'Fill the missing word in each verse.'}{source === 'revelation' ? '' : ` Verses are drawn at random${pickedBook ? ` from ${pickedBook}` : ''}.`}{isLibrary && !bibleData && ' Loading Scripture…'}</div>
-                </div>
-              )}
-              <div className="plate p-4 text-left">
-                <label className="mb-3 block font-display text-lg font-bold text-ash-200">Answer Speed</label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['slow', 'fast', 'lightning'] as SpeedKey[]).map((key) => {
-                    const active = (roomData.speed || 'fast') === key;
-                    return (
-                      <button key={key} type="button" onClick={() => mpSelectSpeed(key)} className={`opt flex flex-col items-center gap-1 p-3 ${active ? 'opt-correct' : ''}`}>
-                        <span className="font-display text-base font-semibold">{SPEED_SETTINGS[key].label}</span>
-                        <span className="text-xs font-bold text-ash-400">{SPEED_SETTINGS[key].blurb}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 text-sm font-bold text-ash-400">Answer faster to earn more points — up to {MP_BASE_POINTS + MP_SPEED_BONUS} per question.</div>
-              </div>
-              <div className={`plate p-4 text-left ${source === 'quiz' || source === 'class' ? 'hidden' : ''}`}>
-                <div className="mb-2 flex items-center justify-between">
-                  <label className="font-display text-lg font-bold text-ash-200">Verses to play</label>
-                  <span className="rounded-full bg-[#E9F8EE] px-3 py-0.5 font-display text-base font-bold text-forge-400">{sliderValue}</span>
-                </div>
-                <input
-                  type="range"
-                  min={1}
-                  max={sliderMax}
-                  value={sliderValue}
-                  onChange={(e) => setMpVerseCount(Number(e.target.value))}
-                  onMouseUp={() => mpSelectVerseCount(sliderValue)}
-                  onTouchEnd={() => mpSelectVerseCount(sliderValue)}
-                  onKeyUp={() => mpSelectVerseCount(sliderValue)}
-                  className="w-full accent-forge-500"
-                />
-                <div className="mt-1 flex justify-between text-[10px] text-ash-600"><span>1</span><span>{sliderMax}</span></div>
-              </div>
-              {mpError && <div role="alert" className="rounded-xl border border-[#e5604f] bg-[#fde4e0] p-3 text-sm text-[#7a1f15]">{mpError}</div>}
-              <button onClick={mpStartGame} className="btn-primary w-full py-3.5 font-display text-xl font-bold">Start game</button></div>);
-            })() : (<div className="space-y-3"><div className="flex items-center justify-center gap-2 font-display text-lg font-semibold text-forge-400 animate-pulse"><Radio size={18} /> Waiting for the host…</div><div className="text-sm font-bold text-ash-400">Speed: {SPEED_SETTINGS[(roomData.speed as SpeedKey) || 'fast'].label} · {(() => {
+            {isHost ? (
+              <HostSetup
+                roomData={roomData}
+                bibleData={bibleData}
+                hostableQuizzes={hostableQuizzes}
+                mpVerseCount={mpVerseCount}
+                setMpVerseCount={setMpVerseCount}
+                mpError={mpError}
+                onSource={mpSelectSource}
+                onQuiz={mpSelectQuiz}
+                onClassQuiz={mpSelectClassQuiz}
+                onChapter={mpSelectChapter}
+                onBook={mpSelectBook}
+                onLibraryMode={mpSelectLibraryMode}
+                onSpeed={mpSelectSpeed}
+                onVerseCount={mpSelectVerseCount}
+                onStart={mpStartGame}
+              />
+            ) : (<div className="space-y-3"><div className="flex items-center justify-center gap-2 font-display text-lg font-semibold text-forge-400 animate-pulse"><Radio size={18} /> Waiting for the host…</div><div className="text-sm font-bold text-ash-400">Speed: {SPEED_SETTINGS[(roomData.speed as SpeedKey) || 'fast'].label} · {(() => {
               const s: RoomSource = roomData.source || 'revelation';
               if (s === 'quiz') return roomData.quizName || 'Custom quiz';
               if (s === 'class') return (CLASS_QUIZZES.find((q) => q.id === roomData.classQuizId) || CLASS_QUIZZES[0])?.name || 'Class quiz';
               if (s === 'revelation') return `Revelation · ${roomData.verseCount || 10} verses`;
-              return `${ROOM_SOURCE_LABELS[s]}${roomData.book ? ` (${roomData.book})` : ''} · ${roomData.libraryMode === 'reference' ? 'Reference' : roomData.libraryMode === 'builder' ? 'Verse Builder' : 'Fill Blanks'}`;
+              return `${ROOM_SOURCE_LABELS[s]}${roomData.book ? ` (${roomData.book})` : ''} · ${roomData.libraryMode === 'reference' ? 'Name the Reference' : roomData.libraryMode === 'builder' ? 'Verse Builder' : 'Fill the Blank'}`;
             })()}</div></div>)}
+            <button onClick={leaveRoom} className="text-base font-extrabold text-ash-400 transition-colors hover:text-ash-200">Leave room</button>
           </div>
         </div>
       );
@@ -991,7 +814,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
             <div className="space-y-6">
               <div className="space-y-1">
                 <div className="text-xs font-extrabold tracking-[.1em] text-ember-400">SCOREBOARD</div>
-                <h2 className="font-display text-4xl font-bold text-ash-200">Round {idx + 1} of {total}</h2>
+                <h2 className="font-display text-4xl font-bold text-ash-200">Question {idx + 1} of {total}</h2>
               </div>
               <div className="space-y-2">
                 {sorted.map(([pid, p]: any, i: any) => (
@@ -1173,9 +996,9 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
             <Trophy className="mx-auto h-16 w-16 animate-bounce text-[#E0A21A]" strokeWidth={2.2} /><h2 className="font-display text-4xl font-bold text-ash-200">Final standings</h2>
             <div className="space-y-2">{sortedPlayers.map(([pid, p]: any, i: any) => (<div key={pid} className={`flex items-center justify-between rounded-2xl border-2 border-b-4 px-4 py-3 ${i===0 ? 'border-[#FFC93C] bg-[#FFF1C7]' : 'border-iron-800 bg-white'}`}><div className="flex items-center gap-3"><span className="font-display text-lg font-bold text-ash-400">{i+1}</span><span className="font-display text-lg font-semibold text-ash-200">{p.name}</span></div><span className="font-display text-lg font-bold text-ash-200">{p.score}</span></div>))}</div>
             {isHost
-              ? <button onClick={mpReturnToRoom} className="btn-primary w-full py-3.5 font-display text-xl font-bold">Back to room</button>
-              : <div className="flex items-center justify-center gap-2 font-display text-base font-semibold text-forge-400 animate-pulse"><Radio size={16} /> Waiting for the host to start another round…</div>}
-            <button onClick={leaveRoom} className="text-base font-extrabold text-ash-400 transition-colors hover:text-ash-200">Leave group</button>
+              ? <button onClick={mpReturnToRoom} className="btn-primary w-full py-3.5 font-display text-xl font-bold">Play again</button>
+              : <div className="flex items-center justify-center gap-2 font-display text-base font-semibold text-forge-400 animate-pulse"><Radio size={16} /> Waiting for the host to start another game…</div>}
+            <button onClick={leaveRoom} className="text-base font-extrabold text-ash-400 transition-colors hover:text-ash-200">Leave room</button>
           </div>
         </div>
       );
@@ -1190,7 +1013,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
     <div className="min-h-screen text-ash-200 font-sans flex flex-col items-center selection:bg-forge-500 selection:text-ash-200">
       {/* Slim top bar: the shell supplies the brand and nav. */}
       <div className="flex w-full max-w-4xl items-center justify-between px-4 pt-4 md:px-8 md:pt-6">
-        <button onClick={onBack} className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 font-display text-[15px]" title="Back to the path"><ArrowLeft size={16} strokeWidth={2.6} /> {appState === 'playing' || appState === 'multiplayer_room' ? 'Leave' : 'Back to the path'}</button>
+        <button onClick={appState === 'multiplayer_room' ? leaveRoom : onBack} className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 font-display text-[15px]" title={appState === 'multiplayer_room' ? 'Leave the room' : 'Back to the path'}><ArrowLeft size={16} strokeWidth={2.6} /> {appState === 'playing' || appState === 'multiplayer_room' ? 'Leave' : 'Back to the path'}</button>
         {appState === 'playing' && (<div className="flex items-center gap-3 font-display text-base font-bold"><span className="inline-flex items-center gap-1 rounded-full bg-[#FFF1C7] px-3 py-0.5 text-[#5A3E00]" title="Points"><Award size={15} strokeWidth={2.6} /> {score}</span><span className={`inline-flex items-center gap-1 ${streak > 0 ? 'text-[#F07A1A]' : 'text-ash-400'}`} title="Streak"><Flame size={20} fill={streak > 0 ? '#FF9F2E' : 'none'} strokeWidth={streak > 0 ? 0 : 2.4} /> {streak}</span></div>)}
       </div>
 

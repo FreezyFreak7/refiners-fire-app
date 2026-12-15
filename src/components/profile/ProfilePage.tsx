@@ -17,6 +17,7 @@ import VersePicker from './VersePicker';
 import QuizBuilder from './QuizBuilder';
 import IdentityCard from './IdentityCard';
 import StatsPanel from './StatsPanel';
+import LiveGamesPanel from './LiveGamesPanel';
 import { publishSharedQuiz, shareUrl } from '../../utils/sharedQuiz';
 import { refToId, type Verse } from '../../utils/bible';
 import { EMPTY_STATS, subscribeUserStats, type UserStats } from '../../utils/userStats';
@@ -350,6 +351,10 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
 
       <div className="mt-4">
         <StatsPanel stats={stats} />
+      </div>
+
+      <div className="mt-4">
+        <LiveGamesPanel uid={user.uid} />
       </div>
 
       <div className="mt-6 grid grid-cols-3 gap-2" role="tablist">
