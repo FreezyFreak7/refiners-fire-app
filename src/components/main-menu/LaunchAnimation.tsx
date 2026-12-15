@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { PippinMark } from '../ui/AppShell';
+import { P, fredoka } from '../ui/Pippin';
 
 interface LaunchAnimationProps {
   onComplete: () => void;
 }
-
-const FIRE_GIF =
-  'https://images.squarespace-cdn.com/content/63ceec1f6db7d32cd45a7e8f/37b4821c-9b93-4e5c-beb3-943f7f6d02c9/output-onlinegiftools+%282%29.gif?content-type=image%2Fgif';
 
 const LaunchAnimation: React.FC<LaunchAnimationProps> = ({ onComplete }) => {
   const [dismissed, setDismissed] = useState(false);
@@ -27,32 +26,23 @@ const LaunchAnimation: React.FC<LaunchAnimationProps> = ({ onComplete }) => {
 
   return (
     <div
-      className="rf-launch fixed inset-0 z-[100] flex flex-col items-center justify-center bg-soot-950"
+      className="rf-launch fixed inset-0 z-[100] flex flex-col items-center justify-center bg-white"
       onClick={finish}
       role="button"
       tabIndex={0}
       aria-label="Skip intro"
     >
       <div className="relative flex items-center justify-center">
-        <span className="rf-launch-ring absolute h-40 w-40 rounded-full border border-gold-400/40" />
-        <span className="rf-launch-ring absolute h-40 w-40 rounded-full border border-gold-500/30" style={{ animationDelay: '0.55s' }} />
-        <div className="rf-launch-flame inline-flex items-center justify-center rounded-3xl border border-gold-500/30 bg-soot-950/60 p-6 shadow-2xl ">
-          <img src={FIRE_GIF} alt="Fire" className="h-24 w-24 object-contain" />
-        </div>
+        <span className="rf-launch-ring absolute h-40 w-40 rounded-full border-4" style={{ borderColor: P.leaf }} />
+        <span className="rf-launch-ring absolute h-40 w-40 rounded-full border-4" style={{ borderColor: P.skyBright, animationDelay: '0.55s' }} />
+        <div className="rf-launch-flame"><PippinMark size={120} /></div>
       </div>
 
-      {/* Title matches the home screen exactly: struck condensed ink, no gradient fill. */}
-      <h1 className="rf-launch-title struck mt-10 text-center text-6xl sm:text-7xl">
-        Refiner&apos;s Fire
+      <h1 className="rf-launch-title mt-8 text-center" style={{ ...fredoka, fontWeight: 700, fontSize: 64, color: P.leafEdge, letterSpacing: '-.01em' }}>
+        pippin
       </h1>
 
-      <div className="rf-launch-tagline mx-auto mt-5 w-40 rule-fade" />
-
-      <p className="rf-launch-tagline mt-5 text-center text-sm text-ash-500">
-        A dramatic Bible challenge, forged in Revelation.
-      </p>
-
-      <div className="rf-launch-tagline absolute bottom-10 font-display text-xs font-semibold text-ash-600">
+      <div className="rf-launch-tagline absolute bottom-10" style={{ ...fredoka, fontWeight: 600, fontSize: 14, color: P.muted }}>
         Tap to skip
       </div>
     </div>

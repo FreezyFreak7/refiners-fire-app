@@ -102,33 +102,33 @@ const AuthModal: React.FC<AuthModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <button
         type="button"
-        className="absolute inset-0 bg-soot-950/90"
+        className="absolute inset-0 bg-black/40"
         onClick={onClose}
         aria-label="Close auth modal"
       />
 
-      <div className="relative w-full max-w-md rounded-2xl border border-gold-500/30 bg-soot-900/90 shadow-2xl">
+      <div className="relative w-full max-w-md rounded-[24px] border-2 border-b-[6px] border-iron-800 bg-white">
         <div className="flex items-center justify-between border-b border-iron-800 p-4">
-          <div className="text-sm font-bold text-ash-200">ACCOUNT</div>
+          <div className="font-display text-xl font-bold text-ash-200">Your account</div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-iron-800/40"
+            className="rounded-xl px-3 py-1.5 text-sm font-extrabold text-ash-400 hover:bg-soot-700"
           >
-            CLOSE
+            Close
           </button>
         </div>
 
         <div className="p-4">
-          <div className="mb-4 grid grid-cols-2 rounded-xl bg-soot-900/70 p-1">
+          <div className="mb-5 grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => {
                 setTab('login');
                 setError(null);
               }}
-              className={`rounded-lg py-2 text-sm font-bold transition-colors ${
-                tab === 'login' ? 'btn-primary' : 'text-ash-300 hover:bg-iron-800/40'
+              className={`rounded-xl border-2 py-2.5 font-display text-base font-semibold transition-colors ${
+                tab === 'login' ? 'border-forge-500 bg-[#E9F8EE] text-forge-400' : 'border-transparent text-ash-400 hover:bg-soot-700'
               }`}
             >
               Login
@@ -139,8 +139,8 @@ const AuthModal: React.FC<AuthModalProps> = ({
                 setTab('register');
                 setError(null);
               }}
-              className={`rounded-lg py-2 text-sm font-bold transition-colors ${
-                tab === 'register' ? 'btn-primary' : 'text-ash-300 hover:bg-iron-800/40'
+              className={`rounded-xl border-2 py-2.5 font-display text-base font-semibold transition-colors ${
+                tab === 'register' ? 'border-forge-500 bg-[#E9F8EE] text-forge-400' : 'border-transparent text-ash-400 hover:bg-soot-700'
               }`}
             >
               Create Account
@@ -149,24 +149,24 @@ const AuthModal: React.FC<AuthModalProps> = ({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-bold text-ash-500">Email</label>
+              <label className="mb-1 block text-sm font-extrabold text-ash-400">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
+                className="w-full rounded-xl border-2 border-iron-800 bg-white p-3 text-base font-bold text-ash-200 outline-none focus:border-ember-500"
                 placeholder="you@email.com"
                 autoComplete="email"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-ash-500">Password</label>
+              <label className="mb-1 block text-sm font-extrabold text-ash-400">Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
+                className="w-full rounded-xl border-2 border-iron-800 bg-white p-3 text-base font-bold text-ash-200 outline-none focus:border-ember-500"
                 placeholder="••••••••"
                 autoComplete={tab === 'login' ? 'current-password' : 'new-password'}
               />
@@ -174,12 +174,12 @@ const AuthModal: React.FC<AuthModalProps> = ({
 
             {tab === 'register' && (
               <div>
-                <label className="mb-1 block text-xs font-bold text-ash-500">Confirm Password</label>
+                <label className="mb-1 block text-sm font-extrabold text-ash-400">Confirm Password</label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
+                  className="w-full rounded-xl border-2 border-iron-800 bg-white p-3 text-base font-bold text-ash-200 outline-none focus:border-ember-500"
                   placeholder="••••••••"
                   autoComplete="new-password"
                 />
@@ -187,7 +187,7 @@ const AuthModal: React.FC<AuthModalProps> = ({
             )}
 
             {error && (
-              <div className="rounded-xl border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-200">
+              <div className="rounded-xl border border-[#e5604f] bg-[#fde4e0] p-3 text-sm text-[#7a1f15]">
                 {error}
               </div>
             )}
@@ -195,23 +195,23 @@ const AuthModal: React.FC<AuthModalProps> = ({
             <button
               type="submit"
               disabled={!canSubmit || submitting}
-              className="btn-primary w-full rounded-xl py-3 font-black disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-primary w-full py-3 font-display text-lg font-bold"
             >
-              {submitting ? 'PLEASE WAIT…' : tab === 'login' ? 'LOGIN' : 'CREATE ACCOUNT'}
+              {submitting ? 'Please wait…' : tab === 'login' ? 'Log in' : 'Create account'}
             </button>
           </form>
 
           <div className="my-4 flex items-center gap-3">
-            <div className="h-px flex-1 bg-iron-800/60" />
-            <span className="text-xs font-bold text-ash-600">OR</span>
-            <div className="h-px flex-1 bg-iron-800/60" />
+            <div className="h-px flex-1 bg-soot-700" />
+            <span className="text-sm font-extrabold text-ash-400">or</span>
+            <div className="h-px flex-1 bg-soot-700" />
           </div>
 
           <button
             type="button"
             onClick={handleGoogle}
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border border-iron-800 bg-white/95 py-3 font-bold text-slate-800 transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-secondary flex w-full items-center justify-center gap-3 py-3 font-display text-base disabled:cursor-not-allowed disabled:opacity-50"
           >
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
               <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62Z" />
@@ -219,7 +219,7 @@ const AuthModal: React.FC<AuthModalProps> = ({
               <path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33Z" />
               <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58Z" />
             </svg>
-            {submitting ? 'PLEASE WAIT…' : 'Continue with Google'}
+            {submitting ? 'Please wait…' : 'Continue with Google'}
           </button>
 
           <div className="mt-4 text-center text-xs text-ash-600">

@@ -169,7 +169,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
         <button
           type="button"
           onClick={() => onSelectMode('live_group')}
-          className="group mb-3 flex w-full max-w-3xl items-center gap-4 border border-ember-500/60 bg-gradient-to-br from-ember-700/25 to-transparent px-5 py-5 text-left transition-colors hover:border-ember-400"
+          className="group mb-3 flex w-full max-w-3xl items-center gap-4 rounded-2xl border border-ember-500/60 bg-ember-700/15 px-5 py-5 text-left shadow-[0_2px_0_rgba(72,184,240,0.45)] transition-colors hover:border-ember-400"
         >
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-ember-400/50 bg-soot-900 text-ember-400">
             <Radio size={22} />
@@ -186,7 +186,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
           <button
             type="button"
             onClick={onOpenDaily}
-            className="group flex items-center gap-3 border border-forge-500/50 bg-gradient-to-br from-forge-700/25 to-transparent px-4 py-4 text-left transition-colors hover:border-forge-400"
+            className="group flex items-center gap-3 rounded-2xl border border-forge-500/50 bg-forge-700/15 px-4 py-4 text-left shadow-[0_2px_0_rgba(67,190,108,0.45)] transition-colors hover:border-forge-400"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-forge-400/50 bg-soot-900 text-forge-400">
               <Swords size={18} />
@@ -208,16 +208,16 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
           <button
             type="button"
             onClick={onOpenFurnace}
-            className="group flex items-center gap-3 border border-forge-500/50 bg-gradient-to-br from-forge-700/25 to-transparent px-4 py-4 text-left transition-colors hover:border-forge-400"
+            className="group flex items-center gap-3 rounded-2xl border border-forge-500/50 bg-forge-700/15 px-4 py-4 text-left shadow-[0_2px_0_rgba(67,190,108,0.45)] transition-colors hover:border-forge-400"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-forge-400/50 bg-soot-900 text-forge-400">
               <Flame size={18} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-display text-base font-semibold text-ash-200">
-                The Furnace
+                Sprout Sprint
               </span>
-              <span className="block text-xs text-ash-500">Survival. How far can you endure?</span>
+              <span className="block text-xs text-ash-500">Survival. How far can you sprint?</span>
             </span>
           </button>
         </div>
@@ -242,7 +242,7 @@ const MainMenu: React.FC<MainMenuProps> = ({ isMember, profile, streak, onSelect
                 >
                   {/* The heat mark: a hot bar struck down the leading edge of the live row. */}
                   <span
-                    className={`absolute inset-y-0 left-0 w-[3px] transition-colors ${
+                    className={`absolute inset-y-2 left-1 w-[4px] rounded-full transition-colors ${
                       active ? 'bg-ember-500' : 'bg-transparent'
                     }`}
                   />

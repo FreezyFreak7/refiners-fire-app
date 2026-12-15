@@ -12,6 +12,7 @@ import {
   SquarePen,
   Trash2,
 } from 'lucide-react';
+import { Page, PageTitle, P } from '../ui/Pippin';
 import VersePicker from './VersePicker';
 import QuizBuilder from './QuizBuilder';
 import IdentityCard from './IdentityCard';
@@ -334,20 +335,10 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
       : savedIds;
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-6 py-10">
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-2 rounded-xl border border-iron-800 bg-soot-900/70 px-4 py-2 text-xs font-black text-ash-200 hover:bg-iron-800/40"
-        >
-          <ArrowLeft size={16} className="text-gold-400" />
-          MENU
-        </button>
-        <div className="stamp">Profile</div>
-      </div>
+    <Page onBack={onBack} backLabel="Back to the path" width="max-w-4xl">
+      <PageTitle kicker="Your corner of the garden" title="Profile" />
 
-      <div className="mt-6">
+      <div className="mt-5">
         <IdentityCard
           profile={userProfile}
           fallbackName={user.displayName || ''}
@@ -361,63 +352,44 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
         <StatsPanel stats={stats} />
       </div>
 
-      <div className="mt-6 grid grid-cols-3 gap-2 rounded-2xl border border-iron-800 bg-soot-900/70 p-1.5">
-        <button
-          type="button"
-          onClick={() => setTab('passages')}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black transition-colors ${
-            tab === 'passages'
-              ? 'bg-gold-500/15 text-gold-300 ring-1 ring-gold-500/40'
-              : 'bg-soot-950/60 text-ash-500 hover:bg-iron-800/40'
-          }`}
-        >
-          <BookmarkPlus size={15} />
-          Passages
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('playlists')}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black transition-colors ${
-            tab === 'playlists'
-              ? 'bg-gold-500/15 text-gold-300 ring-1 ring-gold-500/40'
-              : 'bg-soot-950/60 text-ash-500 hover:bg-iron-800/40'
-          }`}
-        >
-          <ListMusic size={15} />
-          Playlists
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('quizzes')}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-[11px] font-black transition-colors ${
-            tab === 'quizzes'
-              ? 'bg-gold-500/15 text-gold-300 ring-1 ring-gold-500/40'
-              : 'bg-soot-950/60 text-ash-500 hover:bg-iron-800/40'
-          }`}
-        >
-          <SquarePen size={15} />
-          Quizzes
-        </button>
+      <div className="mt-6 grid grid-cols-3 gap-2" role="tablist">
+        {([
+          ['passages', 'Passages', <BookmarkPlus size={18} strokeWidth={2.4} />],
+          ['playlists', 'Playlists', <ListMusic size={18} strokeWidth={2.4} />],
+          ['quizzes', 'Quizzes', <SquarePen size={18} strokeWidth={2.4} />],
+        ] as [ProfileTab, string, React.ReactNode][]).map(([id, label, icon]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-3 py-3"
+            style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 16, borderBottomWidth: 4, borderColor: tab === id ? P.leaf : P.line, background: tab === id ? P.leafTint : '#fff', color: tab === id ? '#1C7A3F' : P.muted }}
+          >
+            {icon}{label}
+          </button>
+        ))}
       </div>
 
       {error && (
-        <div className="mt-4 rounded-xl border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-200">
+        <div className="mt-4 rounded-xl border border-[#e5604f] bg-[#fde4e0] p-3 text-sm text-[#7a1f15]">
           {error}
         </div>
       )}
 
-      <div className="mt-4 rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
-        <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6">
+      <div className="mt-4 rounded-3xl border-2 border-b-[5px] border-iron-800 bg-white p-2">
+        <div className="rounded-2xl border-2 border-b-4 border-iron-800 bg-white p-6">
           {tab === 'passages' && (
             <div>
               <div className="mb-4 flex items-center justify-between gap-3">
-                <div className="text-xs font-bold text-ash-600">
-                  SAVED PASSAGES
+                <div className="font-display text-xl font-bold text-ash-200">
+                  Saved passages
                 </div>
                 <button
                   type="button"
                   onClick={() => setPickerFor({ kind: 'passages' })}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-bold"
                 >
                   <Plus size={14} /> Add
                 </button>
@@ -434,10 +406,10 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                   {passages.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-start gap-3 rounded-2xl border border-iron-800/60 bg-soot-900/50 p-4"
+                      className="flex items-start gap-3 rounded-2xl border-2 border-b-4 border-iron-800 bg-white p-4"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-black text-gold-400">
+                        <div className="text-xs font-black text-ember-400">
                           {p.reference}
                         </div>
                         <div className="mt-1 text-sm text-ash-300">{p.text}</div>
@@ -446,7 +418,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                         type="button"
                         onClick={() => removePassage(user.uid, p).catch((e) => setError(describeFirestoreError(e)))}
                         aria-label={`Remove ${p.reference}`}
-                        className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-red-500/40 hover:text-red-300"
+                        className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-[#e5604f] hover:text-[#7a1f15]"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -459,8 +431,8 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
 
           {tab === 'playlists' && !openPlaylist && (
             <div>
-              <div className="mb-4 text-xs font-bold text-ash-600">
-                VERSE PLAYLISTS
+              <div className="mb-4 font-display text-xl font-bold text-ash-200">
+                Verse playlists
               </div>
 
               <div className="mb-4 flex gap-2">
@@ -471,13 +443,13 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') handleCreatePlaylist();
                   }}
                   placeholder="New playlist name"
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-850 p-3 text-ash-200 outline-none focus:border-ember-500"
                 />
                 <button
                   type="button"
                   onClick={handleCreatePlaylist}
                   disabled={!newPlaylistName.trim()}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black disabled:cursor-not-allowed disabled:opacity-40"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 font-display text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={14} /> Create
                 </button>
@@ -494,16 +466,16 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                       key={pl.id}
                       type="button"
                       onClick={() => selectPlaylist(pl.id)}
-                      className="flex w-full items-center justify-between rounded-2xl border border-iron-800/60 bg-soot-900/50 px-4 py-4 text-left hover:border-gold-500/30 hover:bg-iron-800/40"
+                      className="flex w-full items-center justify-between rounded-2xl border-2 border-b-4 border-iron-800 bg-white px-4 py-4 text-left hover:border-forge-500 hover:bg-soot-700"
                     >
                       <div>
                         <div className="font-black text-ash-200">{pl.name}</div>
-                        <div className="text-xs text-ash-500">
+                        <div className="text-sm font-bold text-ash-400">
                           {pl.verses.length} {pl.verses.length === 1 ? 'verse' : 'verses'}
                         </div>
                       </div>
                       <div className="text-xs font-black text-ash-600">
-                        OPEN
+                        Open
                       </div>
                     </button>
                   ))}
@@ -517,7 +489,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
               <button
                 type="button"
                 onClick={() => selectPlaylist(null)}
-                className="mb-4 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
+                className="mb-4 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-forge-400"
               >
                 <ArrowLeft size={14} /> All playlists
               </button>
@@ -533,12 +505,12 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') e.currentTarget.blur();
                     if (e.key === 'Escape') setNameDraft(null);
                   }}
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-lg font-black text-ash-200 outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-850 p-3 text-lg font-black text-ash-200 outline-none focus:border-ember-500"
                 />
                 <button
                   type="button"
                   onClick={() => setPickerFor({ kind: 'playlist', id: openPlaylist.id })}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 font-display text-sm font-bold"
                 >
                   <Plus size={14} /> Add verse
                 </button>
@@ -551,7 +523,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     );
                   }}
                   aria-label="Delete playlist"
-                  className="rounded-xl border border-iron-800 p-3 text-ash-500 hover:border-red-500/40 hover:text-red-300"
+                  className="rounded-xl border border-iron-800 p-3 text-ash-500 hover:border-[#e5604f] hover:text-[#7a1f15]"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -566,7 +538,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                   {openPlaylist.verses.map((v, index) => (
                     <div
                       key={refToId(v)}
-                      className="flex items-start gap-3 rounded-2xl border border-iron-800/60 bg-soot-900/50 p-4"
+                      className="flex items-start gap-3 rounded-2xl border-2 border-b-4 border-iron-800 bg-white p-4"
                     >
                       <div className="flex shrink-0 flex-col gap-1">
                         <button
@@ -574,7 +546,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                           onClick={() => moveVerse(openPlaylist, index, -1)}
                           disabled={index === 0}
                           aria-label="Move up"
-                          className="rounded border border-iron-800 p-1 text-ash-500 hover:text-gold-400 disabled:opacity-30"
+                          className="rounded border border-iron-800 p-1 text-ash-500 hover:text-forge-400 disabled:opacity-30"
                         >
                           <ChevronUp size={12} />
                         </button>
@@ -583,14 +555,14 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                           onClick={() => moveVerse(openPlaylist, index, 1)}
                           disabled={index === openPlaylist.verses.length - 1}
                           aria-label="Move down"
-                          className="rounded border border-iron-800 p-1 text-ash-500 hover:text-gold-400 disabled:opacity-30"
+                          className="rounded border border-iron-800 p-1 text-ash-500 hover:text-forge-400 disabled:opacity-30"
                         >
                           <ChevronDown size={12} />
                         </button>
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <div className="text-xs font-black text-gold-400">
+                        <div className="text-xs font-black text-ember-400">
                           {v.reference}
                         </div>
                         <div className="mt-1 text-sm text-ash-300">{v.text}</div>
@@ -606,7 +578,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                           ).catch((err) => setError(describeFirestoreError(err)))
                         }
                         aria-label={`Remove ${v.reference}`}
-                        className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-red-500/40 hover:text-red-300"
+                        className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-[#e5604f] hover:text-[#7a1f15]"
                       >
                         <Trash2 size={14} />
                       </button>
@@ -619,8 +591,8 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
 
           {tab === 'quizzes' && !editingQuiz && (
             <div>
-              <div className="mb-4 text-xs font-bold text-ash-600">
-                CUSTOM QUIZZES
+              <div className="mb-4 font-display text-xl font-bold text-ash-200">
+                Custom quizzes
               </div>
 
               <div className="mb-4 flex gap-2">
@@ -631,13 +603,13 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') handleCreateQuiz();
                   }}
                   placeholder="New quiz name"
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-850 p-3 text-ash-200 outline-none focus:border-ember-500"
                 />
                 <button
                   type="button"
                   onClick={handleCreateQuiz}
                   disabled={!newQuizName.trim()}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black disabled:cursor-not-allowed disabled:opacity-40"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 font-display text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Plus size={14} /> Create
                 </button>
@@ -655,14 +627,14 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     return (
                       <div
                         key={quiz.id}
-                        className="flex items-center gap-3 rounded-2xl border border-iron-800/60 bg-soot-900/50 px-4 py-4"
+                        className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-iron-800 bg-white px-4 py-4"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="truncate font-black text-ash-200">{quiz.name}</div>
-                          <div className="text-xs text-ash-500">
+                          <div className="text-sm font-bold text-ash-400">
                             {quiz.questions.length}{' '}
                             {quiz.questions.length === 1 ? 'question' : 'questions'}
-                            {problem && <span className="text-amber-400"> · {problem}</span>}
+                            {problem && <span className="text-[#8a5a00]"> · {problem}</span>}
                           </div>
                         </div>
 
@@ -671,7 +643,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                           onClick={() => onPlayQuiz(quiz)}
                           disabled={!!problem}
                           title={problem ?? 'Play this quiz'}
-                          className="btn-primary inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-black disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-iron-800/40 disabled:text-ash-600"
+                          className="btn-primary inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-bold disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-soot-700 disabled:text-ash-600"
                         >
                           <Play size={14} /> Play
                         </button>
@@ -682,16 +654,16 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                           disabled={!!problem}
                           title={problem ? 'Finish the quiz to share it' : 'Copy a share link'}
                           aria-label={`Share ${quiz.name}`}
-                          className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-gold-500/40 hover:text-gold-400 disabled:opacity-40"
+                          className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-forge-500 hover:text-forge-400 disabled:opacity-40"
                         >
-                          {sharedQuizId === quiz.id ? <Check size={14} className="text-green-400" /> : <Share2 size={14} />}
+                          {sharedQuizId === quiz.id ? <Check size={14} className="text-[#14532d]" /> : <Share2 size={14} />}
                         </button>
 
                         <button
                           type="button"
                           onClick={() => setOpenQuizId(quiz.id)}
                           aria-label={`Edit ${quiz.name}`}
-                          className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-gold-500/40 hover:text-gold-400"
+                          className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-forge-500 hover:text-forge-400"
                         >
                           <SquarePen size={14} />
                         </button>
@@ -704,7 +676,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                             )
                           }
                           aria-label={`Delete ${quiz.name}`}
-                          className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-red-500/40 hover:text-red-300"
+                          className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-[#e5604f] hover:text-[#7a1f15]"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -722,7 +694,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                 <button
                   type="button"
                   onClick={closeQuizEditor}
-                  className="inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
+                  className="inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-forge-400"
                 >
                   <ArrowLeft size={14} /> All quizzes
                 </button>
@@ -741,7 +713,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                     if (e.key === 'Enter') e.currentTarget.blur();
                     if (e.key === 'Escape') setQuizNameDraft(null);
                   }}
-                  className="flex-1 rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-lg font-black text-ash-200 outline-none focus:border-gold-500/60"
+                  className="flex-1 rounded-xl border border-iron-800 bg-soot-850 p-3 text-lg font-black text-ash-200 outline-none focus:border-ember-500"
                 />
                 <button
                   type="button"
@@ -752,7 +724,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
                   }}
                   disabled={!!validateQuiz(editingQuiz)}
                   title={validateQuiz(editingQuiz) ?? 'Play this quiz'}
-                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 text-xs font-black disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-iron-800/40 disabled:text-ash-600"
+                  className="btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-3 font-display text-sm font-bold disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-soot-700 disabled:text-ash-600"
                 >
                   <Play size={14} /> Play
                 </button>
@@ -770,7 +742,7 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ user, onBack, onPlayQuiz }) =
         onClose={() => setPickerFor(null)}
         onSelect={handleAddVerse}
       />
-    </div>
+    </Page>
   );
 };
 

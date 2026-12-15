@@ -29,7 +29,7 @@ const AvatarImage: React.FC<{ id: string | null; size: number }> = ({ id, size }
       alt=""
       width={size}
       height={size}
-      className="rounded-full border border-gold-500/40 object-cover"
+      className="rounded-full border border-iron-800 object-cover"
       style={{ width: size, height: size }}
     />
   );
@@ -94,13 +94,13 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
           aria-label="Change avatar"
         >
           <AvatarImage id={profile?.avatarId ?? null} size={64} />
-          <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-gold-500/50 bg-soot-900 text-gold-400">
+          <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border border-forge-500 bg-soot-900 text-ember-400">
             <Pencil size={12} />
           </span>
         </button>
 
         <div className="min-w-0 flex-1">
-          <div className="stamp mb-1">Logged in as</div>
+          <div className="mb-0.5 text-sm font-bold text-ash-400">Logged in as</div>
 
           {editingName ? (
             <div>
@@ -117,7 +117,7 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
                     if (e.key === 'Enter') commitName();
                     if (e.key === 'Escape') setEditingName(false);
                   }}
-                  className="min-w-0 flex-1 rounded-md border border-iron-700 bg-soot-950/60 px-3 py-2 font-display text-lg text-ash-200 outline-none focus:border-gold-500/60"
+                  className="min-w-0 flex-1 rounded-md border border-iron-700 bg-soot-850 px-3 py-2 font-display text-lg text-ash-200 outline-none focus:border-ember-500"
                   placeholder="Choose a username"
                 />
                 <button
@@ -141,7 +141,7 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
                   <X size={16} />
                 </button>
               </div>
-              {nameError && <div className="mt-1 text-xs text-red-300">{nameError}</div>}
+              {nameError && <div className="mt-1 text-xs text-[#7a1f15]">{nameError}</div>}
             </div>
           ) : (
             <>
@@ -155,12 +155,12 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
                 </span>
                 <Pencil
                   size={14}
-                  className="text-ash-600 transition-colors group-hover:text-gold-400"
+                  className="text-ash-600 transition-colors group-hover:text-forge-400"
                 />
               </button>
 
               {email && (
-                <div className="mt-0.5 truncate text-xs text-ash-600">
+                <div className="mt-0.5 truncate text-sm font-bold text-ash-400">
                   {email} <span className="text-ash-600/70">(not shared)</span>
                 </div>
               )}
@@ -171,7 +171,7 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
 
       {pickingAvatar && (
         <div className="mt-5 border-t border-iron-800 pt-4">
-          <div className="stamp mb-3">Choose your mark</div>
+          <div className="mb-3 font-display text-lg font-bold text-ash-200">Choose your mark</div>
           <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
             {AVATARS.map((avatar) => {
               const selected = profile?.avatarId === avatar.id;
@@ -185,7 +185,7 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
                   aria-label={avatar.label}
                   aria-pressed={selected}
                   className={`relative rounded-full transition-transform hover:scale-105 ${
-                    selected ? 'ring-2 ring-gold-500 ring-offset-2 ring-offset-soot-900' : ''
+                    selected ? 'ring-2 ring-forge-500 ring-offset-2 ring-offset-soot-900' : ''
                   }`}
                 >
                   <AvatarImage id={avatar.id} size={56} />

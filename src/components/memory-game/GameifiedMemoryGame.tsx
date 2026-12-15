@@ -4,21 +4,26 @@ import {
   ArrowLeft,
   Award,
   BookOpen,
-  ChevronRight,
   Flame,
-  Home,
+  X,
   Layers,
   Plus,
   Search,
+  Sprout,
 } from 'lucide-react';
 import { loadBible, type BibleData } from '../../utils/bible';
 import { buildWordPool, cleanWord, pickBlankIndexes, pickDistractors } from '../../utils/blanks';
 import { sectionsFor, type LibrarySection } from '../../data/libraries';
+import { Card, FeedbackSheet, Kbd, Page, PageTitle, P, ProgressPill, fredoka } from '../ui/Pippin';
+import { recordPathRun } from '../../utils/pathProgress';
 
 interface MemoryGameProps {
   onBack: () => void;
   isMember: boolean;
   initialSetId?: 'old_testament' | 'gospels' | 'new_testament' | 'alpha_omega';
+  /** Opened from a path step: go straight to the level picker for this book and mode. */
+  initialBook?: string;
+  initialMode?: 'blanks' | 'builder' | 'reference';
 }
 
 type VerseRecord = {
@@ -313,7 +318,7 @@ const createReferenceQuestion =(verse: VerseRecord, versePool: VerseRecord[], op
   };
 };
 
-const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, initialSetId = 'old_testament' }) => {
+const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, initialSetId = 'old_testament', initialBook, initialMode }) => {
   const [customCollections, setCustomCollections] = useState<CustomCollection[]>([]);
   const [activeCustomCollectionId, setActiveCustomCollectionId] = useState<string | null>(null);
   const [newCollectionName, setNewCollectionName] = useState('');
@@ -324,15 +329,17 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
   const customRefInputRef = useRef<HTMLInputElement | null>(null);
 
   // Sectioned libraries open on their section list; the rest go straight to mode selection.
-  const [appState, setAppState] = useState<AppState>(sectionsFor(initialSetId) ? 'sectionSelect' : 'menu');
+  const pathSection = initialBook ? (sectionsFor(initialSetId) || []).find((s) => s.books.includes(initialBook)) ?? null : null;
+  const fromPath = !!(pathSection && initialBook && initialMode);
+  const [appState, setAppState] = useState<AppState>(fromPath ? 'difficulty' : sectionsFor(initialSetId) ? 'sectionSelect' : 'menu');
   const [activeSetId, setActiveSetId] = useState<string>(initialSetId);
 
   // The chosen slice of Scripture: a section, and optionally one book inside it. `null` book means
   // the whole section. Both null for libraries with no sections (e.g. Alpha & Omega).
-  const [selectedSection, setSelectedSection] = useState<LibrarySection | null>(null);
-  const [selectedBook, setSelectedBook] = useState<string | null>(null);
+  const [selectedSection, setSelectedSection] = useState<LibrarySection | null>(fromPath ? pathSection : null);
+  const [selectedBook, setSelectedBook] = useState<string | null>(fromPath ? initialBook ?? null : null);
   const [activeMode, setActiveMode] = useState<GameMode | null>(null);
-  const [pendingMode, setPendingMode] = useState<GameMode | null>(null);
+  const [pendingMode, setPendingMode] = useState<GameMode | null>(fromPath ? initialMode ?? null : null);
   const [activeDifficulty, setActiveDifficulty] = useState<Difficulty>('normal');
   const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
   const [currentLevel, setCurrentLevel] = useState(0);
@@ -591,6 +598,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
   const advanceLevel = () => {
     const nextIndex = currentLevel + 1;
     if (nextIndex >= activeQuestions.length) {
+      if (selectedBook && activeMode) recordPathRun(`book:${selectedBook}`, activeMode === 'reference' ? 'guess_verse' : activeMode);
       setAppState('finished');
       return;
     }
@@ -718,7 +726,22 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
     currentQuestion?.kind !== 'blanks' || blankGuesses.length === currentQuestion.answers.length - 1));
   const topRowSets = sets;
   useEnterKey(feedback === 'incorrect', runContinue);
-  useEnterKey(appState === 'finished', () => setAppState('menu'));
+  // 1/2/3 pick a mode on the mode screen and a level on the level screen.
+  useEffect(() => {
+    if (appState !== 'menu' && appState !== 'difficulty') return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n < 1 || n > 3) return;
+      if (appState === 'menu') selectMode((['blanks', 'builder', 'reference'] as GameMode[])[n - 1]);
+      else if (pendingMode) startGame(pendingMode, (['easy', 'normal', 'sealed'] as Difficulty[])[n - 1]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  useEnterKey(appState === 'finished', () => (fromPath ? onBack() : setAppState('menu')));
 
   // Every library and every game mode needs the Bible text, so hold the screen until it lands
   // rather than letting Start silently do nothing.
@@ -727,20 +750,20 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-ash-200">
         <button
           onClick={onBack}
-          className="absolute left-4 top-4 rounded-full border border-iron-800 bg-soot-900/70 p-2 hover:bg-iron-800/40"
-          title="Back to Main Menu"
+          className="absolute left-4 top-4 rounded-xl border-2 border-b-4 border-iron-800 bg-white p-2 hover:bg-soot-700 md:left-[272px]"
+          title="Back to the path"
         >
           <ArrowLeft size={16} />
         </button>
 
         {bibleError ? (
-          <div className="max-w-sm rounded-2xl border border-red-500/30 bg-red-950/30 p-4 text-center text-sm text-red-200">
+          <div className="max-w-sm rounded-2xl border border-[#e5604f] bg-[#fde4e0] p-4 text-center text-sm text-[#7a1f15]">
             {bibleError}
           </div>
         ) : (
           <>
-            <Flame size={28} className="animate-pulse text-gold-400" />
-            <div className="text-xs font-black text-ash-500">
+            <Sprout size={32} className="animate-pulse" color="#3DBE6B" />
+            <div className="font-display text-lg font-bold text-ash-400">
               Loading Scripture…
             </div>
           </>
@@ -749,362 +772,312 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
     );
   }
 
+  const backChip = (() => {
+    if (appState === 'library' || appState === 'sectionSelect') return { label: 'Back to the path', on: onBack };
+    if (appState === 'bookSelect') return { label: activeSet?.title ?? 'Back', on: () => setAppState('sectionSelect') };
+    if (appState === 'menu') {
+      return {
+        label: activeSections ? 'Back' : 'Back to the path',
+        on: () => {
+          // Step back up the chain rather than dumping the player at the main menu.
+          if (!activeSections) return onBack();
+          if (selectedSection && selectedSection.books.length > 1) return setAppState('bookSelect');
+          setAppState('sectionSelect');
+        },
+      };
+    }
+    if (appState === 'difficulty') return { label: fromPath ? 'Back to the path' : 'Back to modes', on: () => (fromPath ? onBack() : setAppState('menu')) };
+    return null;
+  })();
+
+  const fb = (c: boolean) => (c ? 'opt-correct' : 'opt-wrong');
+  const gotItRight = feedback === 'correct';
+  const header = (kicker: string, title: string, blurb?: string) => (
+    <div className="mb-5">
+      <PageTitle kicker={kicker} title={title}>{blurb}</PageTitle>
+    </div>
+  );
+  const modeCard = (id: GameMode, name: string, sub: string, icon: React.ReactNode, key: string) => (
+    <button key={id} type="button" onClick={() => selectMode(id)} className="opt flex items-center gap-4 px-4 py-4 text-left">
+      {icon}
+      <span className="min-w-0 flex-1">
+        <span className="block" style={{ ...fredoka, fontWeight: 600, fontSize: 19 }}>{name}</span>
+        <span className="block" style={{ fontWeight: 700, fontSize: 14, color: P.muted }}>{sub}</span>
+      </span>
+      <Kbd>{key}</Kbd>
+    </button>
+  );
+
+  const playing = appState === 'playing' && currentQuestion;
+  const pageWidth = 'max-w-3xl';
+
   return (
-    <div className="min-h-screen text-ash-200 font-sans flex flex-col items-center selection:bg-gold-500 selection:text-ash-200">
-      <div className="fixed top-0 left-0 w-full p-4 flex justify-between items-center bg-soot-900/95 backdrop-blur-sm border-b border-iron-800/60 z-50">
-        <div className="flex items-center gap-3">
-          <button onClick={onBack} className="p-2 bg-soot-900/70 border border-iron-800 rounded-full hover:bg-iron-800/40 transition-colors" title="Back to Main Menu">
-            <ArrowLeft size={16} />
-          </button>
-          <div className="flex items-center gap-2 cursor-pointer" onClick={onBack}>
-            <img src="https://images.squarespace-cdn.com/content/63ceec1f6db7d32cd45a7e8f/37b4821c-9b93-4e5c-beb3-943f7f6d02c9/output-onlinegiftools+%282%29.gif?content-type=image%2Fgif" alt="Fire" className="h-5 w-5 object-contain" />
-            <span className="font-black hidden sm:inline text-ash-200 tracking-wide">Refiner's Fire</span>
+    <>
+      {playing ? (
+        <main className={`mx-auto flex min-h-screen w-full flex-col px-4 pb-56 pt-5 md:px-8 md:pt-6 ${pageWidth}`}>
+          <div className="flex items-center gap-4">
+            <button type="button" onClick={onBack} aria-label="Leave this run" className="rounded-xl p-2 hover:bg-[#E8EDE6]" style={{ color: P.muted }}><X size={22} strokeWidth={2.6} /></button>
+            <ProgressPill value={(currentLevel + (questionDone ? 1 : 0)) / Math.max(activeQuestions.length, 1)} className="flex-1" />
+            <span className="inline-flex items-center gap-1 rounded-full px-3 py-0.5" title="Points" style={{ ...fredoka, fontWeight: 700, background: '#FFF1C7', color: '#5A3E00' }}><Award size={15} strokeWidth={2.6} />{score}</span>
+            <span className="inline-flex items-center gap-1" title="Streak" style={{ ...fredoka, fontWeight: 700, color: streak > 0 ? '#F07A1A' : P.muted }}><Flame size={20} fill={streak > 0 ? '#FF9F2E' : 'none'} strokeWidth={streak > 0 ? 0 : 2.4} />{streak}</span>
           </div>
-        </div>
-        <div className="flex items-center gap-4">
-          {appState === 'playing' && (
-            <div className="flex gap-4 text-sm font-mono">
-              <div className="flex items-center gap-1 text-gold-400"><Award size={14} /> {score}</div>
-              <div className={`flex items-center gap-1 ${streak > 0 ? 'text-gold-400' : 'text-ash-600'}`} title="Streak"><Flame size={14} /> x{streak}</div>
+
+          {currentQuestion.kind === 'blanks' && (
+            <div className="mt-8">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border-2 px-3 py-0.5" style={{ background: P.skyTint, borderColor: P.skyBright, fontWeight: 800, fontSize: 13, color: P.skyInk }}>{currentQuestion.verse.ref}</span>
+                <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.06em', color: P.muted }}>BLANK {Math.min(blankGuesses.length + 1, currentQuestion.answers.length)} OF {currentQuestion.answers.length}</span>
+              </div>
+              <div className="mt-4" style={{ fontWeight: 800, fontSize: 24, lineHeight: 1.65 }}>
+                {currentQuestion.promptWords.map((word, index) => {
+                  const blankIndex = currentQuestion.promptWords.slice(0, index + 1).filter((item) => item.startsWith('_____')).length - 1;
+                  if (!word.startsWith('_____')) return <span key={index}>{word} </span>;
+                  const guessedWord = blankIndex >= 0 ? blankGuesses[blankIndex] : undefined;
+                  if (guessedWord) return <span key={index}><span className="rounded-lg px-1.5" style={{ background: P.leafTint, color: '#14532d' }}>{guessedWord}</span>{' '}</span>;
+                  const current = blankIndex === blankGuesses.length;
+                  return <span key={index}><span className="inline-block min-w-[3.5rem] rounded-lg border-b-4 px-1.5 text-transparent" style={{ borderColor: current ? P.sky : P.line, background: current ? '#EEF8FE' : '#F4FAF1' }}>{word}</span>{' '}</span>;
+                })}
+              </div>
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {currentBlankOptions.map((opt, i) => {
+                  const right = !!feedback && opt.toLowerCase() === (currentQuestion.answers[blankGuesses.length] || '').toLowerCase();
+                  const wrong = feedback === 'incorrect' && opt === picked && !right;
+                  return (
+                    <button key={`${opt}-${i}`} type="button" onClick={() => handleBlankChoice(opt)} disabled={feedback !== null} className={`opt px-3 py-3.5 text-center ${right ? fb(true) : wrong ? fb(false) : ''}`} style={{ fontWeight: 800, fontSize: 18 }}>{opt}</button>
+                  );
+                })}
+              </div>
             </div>
           )}
-          {appState !== 'menu' && (
-            <button onClick={onBack} className="p-2 bg-soot-900/70 border border-iron-800 rounded-full hover:bg-iron-800/40 transition-colors" title="Back to Main Menu">
-              <Home size={16} />
-            </button>
-          )}
-        </div>
-      </div>
 
-      <div className="w-full max-w-5xl flex-1 flex flex-col items-center justify-center pt-24 pb-10 px-4">
-        {appState === 'library' && (
-          <div className="w-full space-y-6">
-            <div className="text-center space-y-2">
-              <h1 className="text-4xl font-bold text-ash-200">Memory Game</h1>
-              <div className="text-xs font-black text-ash-600">FULLY GAMEIFIED MEMORY TRAINING</div>
+          {currentQuestion.kind === 'reference' && (
+            <div className="mt-8">
+              <div style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.08em', color: P.plum }}>NAME THE REFERENCE</div>
+              <div className="mt-3" style={{ fontWeight: 800, fontSize: 24, lineHeight: 1.5 }}>“{currentQuestion.prompt}”</div>
+              <div className="mt-8 grid grid-cols-2 gap-3">
+                {currentQuestion.options.map((opt, i) => {
+                  const right = !!feedback && opt === currentQuestion.correct;
+                  const wrong = feedback === 'incorrect' && opt === picked && !right;
+                  return (
+                    <button key={i} type="button" onClick={() => handleAnswer(opt === currentQuestion.correct, opt)} disabled={feedback !== null} className={`opt px-3 py-3.5 text-center ${right ? fb(true) : wrong ? fb(false) : ''}`} style={{ fontWeight: 800, fontSize: 18 }}>{opt}</button>
+                  );
+                })}
+              </div>
             </div>
+          )}
 
-            <div className="w-full rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
-              <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6 space-y-6">
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
-                  {topRowSets.map((set) => {
-                    const active = set.id === activeSetId;
-                    return (
-                      <button
-                        key={set.id}
-                        type="button"
-                        onClick={() => {
-                          setActiveSetId(set.id);
-                          if (set.isCustom) setActiveCustomCollectionId(set.id);
-                          // Switching library resets the slice, and sectioned ones start there.
-                          setSelectedSection(null);
-                          setSelectedBook(null);
-                          setAppState(sectionsFor(set.id) ? 'sectionSelect' : 'menu');
-                        }}
-                        className={`group rounded-2xl border p-3 text-left transition-all ${active ? 'border-gold-500/60 bg-gold-500/10' : 'border-iron-800/60 bg-soot-900/30 hover:border-gold-500/30 hover:bg-iron-800/40'}`}
-                      >
-                        <div className={`text-[10px] font-black ${active ? 'text-gold-400' : 'text-ash-600'}`}>{set.translation}</div>
-                        <div className="mt-1 font-black text-ash-200 group-hover:text-gold-400">{set.title}</div>
-                        <div className="text-[11px] text-ash-500 leading-snug">{set.subtitle}</div>
-                        <div className="mt-2 text-[11px] text-ash-600">{set.random ? 'Random draw' : `${set.verses.length} passages`}</div>
-                      </button>
-                    );
-                  })}
+          {currentQuestion.kind === 'builder' && (
+            <div className="mt-8">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border-2 px-3 py-0.5" style={{ background: P.skyTint, borderColor: P.skyBright, fontWeight: 800, fontSize: 13, color: P.skyInk }}>{currentQuestion.verse.ref}</span>
+                <span style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.06em', color: P.muted }}>PUT THE WORDS IN ORDER</span>
+              </div>
+              <div className="relative mt-4 flex min-h-[160px] flex-wrap content-start gap-2 rounded-[20px] border-2 border-dashed bg-white p-4" style={{ borderColor: '#CBD5C8' }}>
+                {builderState.selected.map((chunk, i) => {
+                  const tone = feedback === 'incorrect' ? (chunk === builderState.target[i] ? 'opt-correct' : 'opt-wrong') : '';
+                  return (
+                    <div key={`${chunk}-${i}`} className={`opt inline-flex items-center gap-1 px-1.5 py-1.5 ${tone}`} style={{ borderRadius: 14 }}>
+                      <button type="button" onClick={() => handleBuilderMove(i, -1)} disabled={feedback !== null || i === 0} aria-label="Move earlier" className="rounded-md px-1.5 py-1 text-xs font-black disabled:opacity-25" style={{ color: P.muted }}>←</button>
+                      <span className="px-1" style={{ fontWeight: 800, fontSize: 17 }}>{chunk}</span>
+                      <button type="button" onClick={() => handleBuilderMove(i, 1)} disabled={feedback !== null || i === builderState.selected.length - 1} aria-label="Move later" className="rounded-md px-1.5 py-1 text-xs font-black disabled:opacity-25" style={{ color: P.muted }}>→</button>
+                    </div>
+                  );
+                })}
+                {builderState.selected.length === 0 && <span style={{ fontWeight: 700, fontSize: 15, color: '#8A988D' }}>Tap the words below to build the verse here</span>}
+                {builderState.selected.length > 0 && !feedback && <button onClick={handleBuilderUndo} className="absolute bottom-3 right-4 text-sm font-extrabold underline" style={{ color: P.muted }}>Undo last</button>}
+              </div>
+              {feedback === 'incorrect' && (
+                <div role="status" className="mt-4 rounded-2xl border-2 p-4" style={{ background: P.leafTint, borderColor: P.leaf }}>
+                  <div style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.08em', color: '#14532d' }}>CORRECT ORDER</div>
+                  <div className="mt-1" style={{ fontWeight: 800, fontSize: 18 }}>{currentQuestion.verse.text}</div>
                 </div>
+              )}
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                {builderState.scrambled.map((chunk, i) => (
+                  <button key={`${chunk}-${i}`} type="button" onClick={() => handleBuilderClick(chunk)} disabled={feedback !== null} className="opt px-4 py-2.5" style={{ fontWeight: 800, fontSize: 17 }}>{chunk}</button>
+                ))}
+              </div>
+              <div className="mt-6 flex justify-center">
+                <button type="button" onClick={handleBuilderConfirm} disabled={feedback !== null || builderState.scrambled.length > 0 || builderState.selected.length === 0} className="btn-primary px-10 py-3" style={{ ...fredoka, fontWeight: 700, fontSize: 18 }}>Check</button>
+              </div>
+            </div>
+          )}
 
-                <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                  <div className="text-xs font-black text-ash-600">CREATE COLLECTION</div>
-                  <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
-                    <input value={newCollectionName} onChange={(e) => setNewCollectionName(e.target.value)} placeholder="Collection name" className="w-full rounded-xl border border-iron-800 bg-soot-900/70 px-4 py-3 text-sm text-ash-200 placeholder:text-ash-600 focus:outline-none focus:ring-2 focus:ring-gold-500/30" />
-                    <button type="button" onClick={createNamedCollection} className="inline-flex items-center justify-center gap-2 rounded-xl border border-iron-800 bg-soot-900/50 px-4 py-3 text-xs font-black text-ash-200 hover:bg-iron-800/40">
-                      <Plus size={16} className="text-gold-400" /> SAVE COLLECTION
+          {feedback && (
+            <FeedbackSheet kind={gotItRight ? 'correct' : 'incorrect'} title={gotItRight ? (missedCurrent ? 'Done' : 'Correct') : 'Not quite'}>
+              {feedback === 'incorrect' && (
+                <>
+                  {currentQuestion.kind === 'blanks' && <div className="mt-1" style={{ fontWeight: 800, fontSize: 16 }}>The word is “{currentQuestion.answers[blankGuesses.length]}”.</div>}
+                  {currentQuestion.kind === 'reference' && <div className="mt-1" style={{ fontWeight: 800, fontSize: 16 }}>It’s {currentQuestion.correct}.</div>}
+                  <button type="button" onClick={runContinue} className="btn-primary mt-3 inline-flex items-center gap-2 px-6 py-2.5" style={{ ...fredoka, fontWeight: 700, fontSize: 16 }}>Continue <Kbd>Enter</Kbd></button>
+                </>
+              )}
+            </FeedbackSheet>
+          )}
+        </main>
+      ) : appState === 'finished' ? (() => {
+        const totalQuestions = activeQuestions.length;
+        const accuracy = totalQuestions ? Math.round((correctCount / totalQuestions) * 100) : 0;
+        return (
+          <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10 text-center">
+            <Award size={56} className="mx-auto" color={P.honeyEdge} strokeWidth={2.2} />
+            <h1 className="mt-3" style={{ ...fredoka, fontWeight: 700, fontSize: 36 }}>Run complete</h1>
+            <p style={{ fontWeight: 700, fontSize: 16, color: P.muted }}>
+              {correctCount} of {totalQuestions} verses correct. {accuracy === 100 ? 'A perfect run.' : 'Every run plants a little more.'}
+            </p>
+            <div className="mt-6 grid grid-cols-2 gap-3 text-left">
+              <Card tone="garden" className="p-4"><div style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.08em', color: '#1C7A3F' }}>CORRECT</div><div style={{ ...fredoka, fontWeight: 700, fontSize: 32 }}>{correctCount}<span style={{ fontSize: 18, color: P.muted }}>/{totalQuestions}</span></div></Card>
+              <Card className="p-4"><div style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.08em', color: P.muted }}>ACCURACY</div><div style={{ ...fredoka, fontWeight: 700, fontSize: 32 }}>{accuracy}%</div></Card>
+              <Card className="p-4"><div style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.08em', color: P.muted }}>POINTS</div><div style={{ ...fredoka, fontWeight: 700, fontSize: 32 }}>{score}</div></Card>
+              <Card className="p-4"><div style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.08em', color: P.muted }}>BEST STREAK</div><div style={{ ...fredoka, fontWeight: 700, fontSize: 32 }}>{bestStreak}×</div></Card>
+            </div>
+            <p className="mt-4" style={{ fontWeight: 700, fontSize: 13, color: P.muted }}>10 points per correct answer, plus 2 for each answer in a row.</p>
+            <button type="button" onClick={() => (fromPath ? onBack() : setAppState('menu'))} className="btn-primary mt-6 inline-flex items-center justify-center gap-2 py-3.5" style={{ ...fredoka, fontWeight: 700, fontSize: 18 }}>Continue <Kbd>Enter</Kbd></button>
+          </main>
+        );
+      })() : (
+        <Page onBack={backChip?.on} backLabel={backChip?.label} width={pageWidth}>
+          {appState === 'library' && (
+            <div>
+              {header('Practice libraries', 'Choose a library', 'Mixed-draw sets, or your own collections.')}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {topRowSets.map((set) => {
+                  const active = set.id === activeSetId;
+                  return (
+                    <button
+                      key={set.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveSetId(set.id);
+                        if (set.isCustom) setActiveCustomCollectionId(set.id);
+                        // Switching library resets the slice, and sectioned ones start there.
+                        setSelectedSection(null);
+                        setSelectedBook(null);
+                        setAppState(sectionsFor(set.id) ? 'sectionSelect' : 'menu');
+                      }}
+                      className={`opt flex flex-col gap-1 p-4 text-left ${active ? 'opt-correct' : ''}`}
+                    >
+                      <span style={{ fontWeight: 800, fontSize: 12, letterSpacing: '.08em', color: P.sky }}>{set.translation}</span>
+                      <span style={{ ...fredoka, fontWeight: 600, fontSize: 19 }}>{set.title}</span>
+                      <span style={{ fontWeight: 700, fontSize: 14, color: P.muted }}>{set.subtitle}</span>
+                      <span style={{ fontWeight: 800, fontSize: 12, color: P.muted }}>{set.random ? 'Random draw' : `${set.verses.length} passages`}</span>
                     </button>
-                  </div>
-                  {customError && <div className="mt-3 rounded-xl border border-red-500/30 bg-red-950/30 px-4 py-3 text-sm text-red-200">{customError}</div>}
+                  );
+                })}
+              </div>
+
+              <Card className="mt-6 p-4">
+                <div style={{ ...fredoka, fontWeight: 700, fontSize: 18 }}>Create a collection</div>
+                <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto]">
+                  <input value={newCollectionName} onChange={(e) => setNewCollectionName(e.target.value)} placeholder="Collection name" className="w-full rounded-xl border-2 bg-white px-4 py-3 text-base font-bold text-ash-200 placeholder:text-ash-600" style={{ borderColor: P.line }} />
+                  <button type="button" onClick={createNamedCollection} className="btn-secondary inline-flex items-center justify-center gap-2 px-5 py-3" style={fredoka}>
+                    <Plus size={16} /> Save collection
+                  </button>
                 </div>
+                {customError && <div className="mt-3 rounded-xl border-2 border-[#e5604f] bg-[#fde4e0] px-4 py-3 text-sm font-bold text-[#7a1f15]">{customError}</div>}
+              </Card>
+            </div>
+          )}
+
+          {/* Section select — the library broken into smaller, studiable parts. */}
+          {appState === 'sectionSelect' && activeSections && (
+            <div>
+              {header(activeSet.translation ?? 'Library', activeSet.title, 'Choose a part to study.')}
+              <div className="grid gap-3 sm:grid-cols-2">
+                {activeSections.map((section) => (
+                  <button key={section.id} type="button" onClick={() => openSection(section)} className="opt flex flex-col gap-1 p-4 text-left">
+                    <span style={{ ...fredoka, fontWeight: 600, fontSize: 20 }}>{section.title}</span>
+                    <span className="self-start rounded-full border-2 px-2.5 py-0.5" style={{ background: P.skyTint, borderColor: P.skyBright, fontWeight: 800, fontSize: 12, color: P.skyInk }}>{section.range}</span>
+                    <span style={{ fontWeight: 700, fontSize: 14, color: P.muted }}>{section.desc}</span>
+                    <span style={{ fontWeight: 800, fontSize: 12, color: P.muted }}>{section.books.length === 1 ? '1 book' : `${section.books.length} books`}</span>
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Section select — the library broken into smaller, studiable parts. */}
-        {appState === 'sectionSelect' && activeSections && (
-          <div className="w-full space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
-            <button onClick={onBack} className="inline-flex items-center gap-2 mb-4 rounded-full border border-iron-800 bg-soot-900/50 px-4 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-iron-800/40 hover:border-gold-500/30">
-              <ChevronRight className="rotate-180 text-gold-400" size={16} /> Back to Main Menu
-            </button>
-
-            <div className="text-center space-y-2 mb-8">
-              <h2 className="struck text-4xl">{activeSet.title}</h2>
-              <p className="text-sm text-ash-500">Choose a part to study.</p>
+          {/* Book select — within a section. "Whole section" keeps the wider draw available. */}
+          {appState === 'bookSelect' && selectedSection && (
+            <div>
+              {header(selectedSection.range, selectedSection.title)}
+              <button type="button" onClick={() => { setSelectedBook(null); setAppState('menu'); }} className="opt mb-3 flex w-full flex-col p-4 text-left" style={{ background: P.leafTint, borderColor: P.leaf }}>
+                <span style={{ ...fredoka, fontWeight: 600, fontSize: 19, color: '#1C7A3F' }}>All of {selectedSection.title}</span>
+                <span style={{ fontWeight: 700, fontSize: 14, color: P.muted }}>Draw from every book in this part</span>
+              </button>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {selectedSection.books.map((book) => (
+                  <button key={book} type="button" onClick={() => { setSelectedBook(book); setAppState('menu'); }} className="opt px-4 py-3.5 text-left" style={{ fontWeight: 800, fontSize: 16 }}>{book}</button>
+                ))}
+              </div>
             </div>
+          )}
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              {activeSections.map((section) => (
-                <button
-                  key={section.id}
-                  onClick={() => openSection(section)}
-                  className="group rounded-2xl border border-iron-800 bg-soot-900/50 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-gold-500/40 hover:bg-iron-800/40"
-                >
-                  <div className="mb-1 font-display text-xl font-semibold text-ash-200">{section.title}</div>
-                  <div className="text-xs font-black text-gold-400">{section.range}</div>
-                  <div className="mt-2 text-sm text-ash-500">{section.desc}</div>
-                  <div className="mt-3 text-xs text-ash-600">
-                    {section.books.length === 1 ? '1 book' : `${section.books.length} books`}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Book select — within a section. "Whole section" keeps the wider draw available. */}
-        {appState === 'bookSelect' && selectedSection && (
-          <div className="w-full space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
-            <button onClick={() => setAppState('sectionSelect')} className="inline-flex items-center gap-2 mb-4 rounded-full border border-iron-800 bg-soot-900/50 px-4 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-iron-800/40 hover:border-gold-500/30">
-              <ChevronRight className="rotate-180 text-gold-400" size={16} /> {activeSet.title}
-            </button>
-
-            <div className="text-center space-y-2 mb-8">
-              <h2 className="struck text-4xl">{selectedSection.title}</h2>
-              <p className="text-xs font-black text-gold-400">{selectedSection.range}</p>
-            </div>
-
-            <button
-              onClick={() => { setSelectedBook(null); setAppState('menu'); }}
-              className="mb-3 w-full rounded-2xl border border-gold-500/40 bg-gold-700/15 p-4 text-left transition-all hover:bg-gold-700/25"
-            >
-              <div className="font-display text-lg font-semibold text-gold-300">All of {selectedSection.title}</div>
-              <div className="text-xs text-ash-500">Draw from every book in this part</div>
-            </button>
-
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {selectedSection.books.map((book) => (
-                <button
-                  key={book}
-                  onClick={() => { setSelectedBook(book); setAppState('menu'); }}
-                  className="rounded-xl border border-iron-800 bg-soot-900/50 px-4 py-4 text-left font-bold text-ash-200 transition-all hover:border-gold-500/40 hover:bg-iron-800/40"
-                >
-                  {book}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {appState === 'menu' && activeSet && (
-          <div className="w-full space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
-            <button
-              onClick={() => {
-                // Step back up the chain rather than dumping the player at the main menu.
-                if (!activeSections) return onBack();
-                if (selectedSection && selectedSection.books.length > 1) return setAppState('bookSelect');
-                setAppState('sectionSelect');
-              }}
-              className="inline-flex items-center gap-2 mb-4 rounded-full border border-iron-800 bg-soot-900/50 px-4 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-iron-800/40 hover:border-gold-500/30"
-            >
-              <ChevronRight className="rotate-180 text-gold-400" size={16} /> {activeSections ? 'Back' : 'Back to Main Menu'}
-            </button>
-
-            <div className="text-center space-y-2 mb-8">
-              <h2 className="text-4xl font-black text-ash-200 tracking-tight">{activeScopeTitle}</h2>
-              <p className="text-gold-400 font-mono text-xs">{activeScopeRange}</p>
-              {activeSet.random ? (
-                <p className="text-ash-600 text-sm mt-2">Verses are drawn at random each round for fresh practice.</p>
-              ) : (
-                <p className="text-ash-600 text-sm mt-2">{activeSet.verses.length} passages loaded</p>
-              )}
-
+          {appState === 'menu' && activeSet && (
+            <div>
+              {header(activeScopeRange, activeScopeTitle, activeSet.random ? 'Verses are drawn at random each round for fresh practice.' : `${activeSet.verses.length} passages loaded.`)}
               {!activeSet.random && (
-                <div className="flex justify-center">
-                  <button onClick={() => setShowAllVerses(true)} className="inline-flex items-center gap-2 rounded-2xl border border-gold-500/30 bg-gold-700/15 px-5 py-3 text-sm font-black text-gold-300 transition-colors hover:bg-gold-700/25 hover:text-ash-200">
-                    <BookOpen size={16} /> View All Verses
-                  </button>
-                </div>
+                <button type="button" onClick={() => setShowAllVerses(true)} className="btn-secondary mb-5 inline-flex items-center gap-2 px-5 py-2.5" style={fredoka}>
+                  <BookOpen size={16} /> View all verses
+                </button>
               )}
-            </div>
 
-            {activeSet.isCustom && activeCustomCollection && (
-              <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                <div className="text-xs font-black text-ash-600">ADD TO COLLECTION</div>
-                <div className="mt-3 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3">
-                  <input ref={customRefInputRef} value={customRef} onChange={(e) => setCustomRef(e.target.value)} placeholder="Verse reference (e.g., Jn3:16)" className="w-full rounded-xl border border-iron-800 bg-soot-900/70 px-4 py-3 text-sm text-ash-200 placeholder:text-ash-600 focus:outline-none focus:ring-2 focus:ring-gold-500/30" />
-                  <button type="button" onClick={addCustomVerse} className="inline-flex items-center gap-2 rounded-xl border border-iron-800 bg-soot-900/50 px-4 py-3 text-xs font-black text-ash-200 hover:bg-iron-800/40">
-                    <Plus size={16} className="text-gold-400" /> ADD VERSE
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
-              <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6 space-y-6">
-                <div className="grid grid-cols-2 gap-3">
-                  <button onClick={() => selectMode('blanks')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><BookOpen className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Fill Blanks</h3></button>
-                  <button onClick={() => selectMode('builder')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-gold-500/40"><Layers className="text-gold-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Builder</h3></button>
-                  <button onClick={() => selectMode('reference')} className="col-span-2 sm:col-span-1 group relative bg-soot-900/50 hover:bg-iron-800/40 border border-iron-800 p-4 rounded-2xl text-left transition-all hover:border-purple-500/40"><Search className="text-purple-400 mb-2" size={24} /><h3 className="font-black text-ash-200">Reference</h3></button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {appState === 'difficulty' && pendingMode && activeSet && (
-          <div className="w-full space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
-            <button onClick={() => setAppState('menu')} className="inline-flex items-center gap-2 mb-4 rounded-full border border-iron-800 bg-soot-900/50 px-4 py-2 text-sm font-black text-ash-200 transition-colors hover:bg-iron-800/40 hover:border-gold-500/30">
-              <ChevronRight className="rotate-180 text-gold-400" size={16} /> Back to Modes
-            </button>
-
-            <div className="text-center space-y-2 mb-8">
-              <p className="text-gold-400 font-mono text-xs">{modeLabels[pendingMode]}</p>
-              <h2 className="text-4xl font-black text-ash-200 tracking-tight">Choose Your Level</h2>
-              <p className="text-ash-600 text-sm mt-2">Higher levels pull longer verses and hide more of the text.</p>
-            </div>
-
-            <div className="rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
-              <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {(['easy', 'normal', 'sealed'] as Difficulty[]).map((level) => {
-                    const cfg = difficultyConfig[level];
-                    const ring =
-                      cfg.accent === 'green' ? 'hover:border-green-500/50 text-green-300'
-                      : cfg.accent === 'red' ? 'hover:border-red-500/50 text-red-300'
-                      : 'hover:border-gold-500/50 text-gold-400';
-                    return (
-                      <button
-                        key={level}
-                        onClick={() => startGame(pendingMode, level)}
-                        className={`group relative flex flex-col gap-2 rounded-2xl border border-iron-800 bg-soot-900/50 p-5 text-left transition-all hover:bg-iron-800/40 ${ring}`}
-                      >
-                        <div className="text-[10px] font-black opacity-80">Level</div>
-                        <h3 className="text-2xl font-black text-ash-200">{cfg.label}</h3>
-                        <p className="text-xs text-ash-500 leading-snug">{cfg.blurb}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {appState === 'playing' && currentQuestion && (
-          <div className="w-full flex flex-col items-center animate-in fade-in duration-500">
-            <div className="w-full max-w-xs h-1 bg-neutral-900 rounded-full mb-8 overflow-hidden"><div className="h-full bg-gold-500 transition-all duration-500 ease-out" style={{ width: `${((currentLevel + (questionDone ? 1 : 0)) / Math.max(activeQuestions.length, 1)) * 100}%` }} /></div>
-            <div role="status" aria-live="polite" className="-mt-5 mb-3 h-5 text-xs font-black">
-              {feedback === 'correct' && <span className="text-green-400">{missedCurrent ? 'Done' : 'Correct'}</span>}
-              {feedback === 'incorrect' && <span className="text-red-400">Wrong</span>}
-            </div>
-            {feedback === 'incorrect' && (
-              <button type="button" onClick={runContinue} className="btn-primary mb-4 rounded-2xl px-6 py-3 text-sm font-black">Continue <span className="ml-1 text-[10px] opacity-70">↵ Enter</span></button>
-            )}
-
-            {currentQuestion.kind === 'blanks' && (
-              <div className="w-full max-w-3xl rounded-3xl border border-gold-500/20 bg-soot-900/80 p-2 shadow-2xl ">
-                <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6 sm:p-8 text-center">
-                  <div className="mb-8"><span className="text-gold-400 font-mono text-xs bg-gold-700/15 px-3 py-1 rounded-full border border-gold-700/40">{currentQuestion.verse.ref}</span></div>
-                  <div className="mb-4 text-xs font-black text-ash-600">Blank {Math.min(blankGuesses.length + 1, currentQuestion.answers.length)} of {currentQuestion.answers.length}</div>
-                  <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-relaxed mb-10">{currentQuestion.promptWords.map((word, index) => {
-                    const blankIndex = currentQuestion.promptWords.slice(0, index + 1).filter((item) => item.startsWith('_____')).length - 1;
-                    if (!word.startsWith('_____')) return `${word} `;
-                    const guessedWord = blankIndex >= 0 ? blankGuesses[blankIndex] : undefined;
-                    return `${guessedWord ?? word} `;
-                  })}</div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">{currentBlankOptions.map((opt, i) => <button key={`${opt}-${i}`} onClick={() => handleBlankChoice(opt)} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-medium border-2 transition-all ${feedback && opt.toLowerCase() === (currentQuestion.answers[blankGuesses.length] || '').toLowerCase() ? 'bg-green-600 border-green-500 text-ash-200' : feedback === 'incorrect' && opt === picked ? 'bg-red-700/70 border-red-500 text-ash-200' : 'bg-neutral-800 border-neutral-700 hover:border-gold-500'}`}>{opt}</button>)}</div>
-                </div>
-              </div>
-            )}
-
-            {currentQuestion.kind === 'reference' && (
-              <div className="w-full max-w-3xl bg-neutral-900 p-6 sm:p-8 rounded-3xl border border-neutral-700 shadow-2xl text-center">
-                <div className="mb-8"><span className="text-purple-400 font-mono text-xs bg-purple-950/30 px-3 py-1 rounded-full border border-purple-900/50">Identify Reference</span></div>
-                <div className="text-xl sm:text-2xl font-serif text-ash-200 leading-relaxed mb-10">“{currentQuestion.prompt}”</div>
-                <div className="grid grid-cols-2 gap-3">{currentQuestion.options.map((opt, i) => <button key={i} onClick={() => handleAnswer(opt === currentQuestion.correct, opt)} disabled={feedback !== null} className={`p-4 rounded-xl text-lg font-mono font-bold border-2 transition-all ${feedback && opt === currentQuestion.correct ? 'bg-green-600 border-green-500 text-ash-200' : feedback === 'incorrect' && opt === picked ? 'bg-red-700/70 border-red-500 text-ash-200' : 'bg-neutral-800 border-neutral-700 hover:border-purple-500'}`}>{opt}</button>)}</div>
-              </div>
-            )}
-
-            {currentQuestion.kind === 'builder' && (
-              <div className="w-full max-w-3xl flex flex-col items-center">
-                <div className="mb-4 text-sm font-black text-gold-400">{currentQuestion.verse.ref}</div>
-                <div className="w-full bg-neutral-900 min-h-[160px] p-6 rounded-2xl border-2 border-dashed border-neutral-700 mb-6 flex flex-wrap content-start gap-2 relative transition-all">
-                  {builderState.selected.map((chunk, i) => <div key={`${chunk}-${i}`} className={`inline-flex items-center gap-1 rounded-lg border px-2 py-2 shadow-lg ${feedback === 'incorrect' ? (chunk === builderState.target[i] ? 'border-green-500/50 bg-green-500/15 text-green-100' : 'border-red-500/70 bg-red-500/25 text-red-100') : 'border-gold-500/30 bg-gold-500/15 text-gold-100'}`}><button type="button" onClick={() => handleBuilderMove(i, -1)} disabled={feedback !== null || i === 0} className="rounded-md border border-iron-800 bg-soot-900/50 px-2 py-1 text-[10px] font-black text-gold-300 disabled:cursor-not-allowed disabled:opacity-30">←</button><span className="px-1 py-1 font-medium">{chunk}</span><button type="button" onClick={() => handleBuilderMove(i, 1)} disabled={feedback !== null || i === builderState.selected.length - 1} className="rounded-md border border-iron-800 bg-soot-900/50 px-2 py-1 text-[10px] font-black text-gold-300 disabled:cursor-not-allowed disabled:opacity-30">→</button></div>)}
-                  {builderState.selected.length > 0 && !feedback && <button onClick={handleBuilderUndo} className="absolute bottom-4 right-4 text-xs text-ash-500 hover:text-ash-200 underline">Undo Last</button>}
-                </div>
-                {feedback === 'incorrect' && (
-                  <div role="status" className="mb-6 w-full rounded-2xl border border-green-600/40 bg-green-900/20 p-4 text-left">
-                    <div className="mb-1 text-[11px] font-black text-green-400">Correct order</div>
-                    <div className="font-serif text-lg text-ash-200">{currentQuestion.verse.text}</div>
+              {activeSet.isCustom && activeCustomCollection && (
+                <Card className="mb-5 p-4">
+                  <div style={{ ...fredoka, fontWeight: 700, fontSize: 18 }}>Add to collection</div>
+                  <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[1fr_auto]">
+                    <input ref={customRefInputRef} value={customRef} onChange={(e) => setCustomRef(e.target.value)} placeholder="Verse reference (e.g., Jn3:16)" className="w-full rounded-xl border-2 bg-white px-4 py-3 text-base font-bold text-ash-200 placeholder:text-ash-600" style={{ borderColor: P.line }} />
+                    <button type="button" onClick={addCustomVerse} className="btn-secondary inline-flex items-center gap-2 px-5 py-3" style={fredoka}><Plus size={16} /> Add verse</button>
                   </div>
-                )}
-                <div className="mb-3 text-xs font-black text-ash-600">Tap words below, then reorder the placed line</div>
-                <div className="mb-4 flex items-center gap-3">
-                  <button onClick={handleBuilderConfirm} disabled={feedback !== null || builderState.scrambled.length > 0 || builderState.selected.length === 0} className="btn-primary rounded-2xl px-5 py-3 text-sm font-black disabled:cursor-not-allowed disabled:opacity-40">Confirm</button>
-                  {builderState.scrambled.length === 0 && !feedback && <span className="text-xs font-black text-gold-400/80">Ready when you are</span>}
-                </div>
-                <div className="flex flex-wrap justify-center gap-3">{builderState.scrambled.map((chunk, i) => <button key={`${chunk}-${i}`} onClick={() => handleBuilderClick(chunk)} disabled={feedback !== null} className="border border-gold-500/20 bg-neutral-800 px-4 py-3 rounded-xl font-medium text-ash-200 shadow-md transition-all hover:border-gold-500 hover:bg-neutral-700 active:scale-95">{chunk}</button>)}</div>
-              </div>
-            )}
-          </div>
-        )}
+                </Card>
+              )}
 
-        {appState === 'finished' && (() => {
-          const totalQuestions = activeQuestions.length;
-          const accuracy = totalQuestions ? Math.round((correctCount / totalQuestions) * 100) : 0;
-          return (
-            <div className="max-w-md w-full bg-neutral-900 p-8 rounded-2xl border border-iron-800 text-center space-y-6 animate-in zoom-in duration-300">
-              <Award className="w-16 h-16 text-yellow-400 mx-auto" />
-              <div className="space-y-1">
-                <h2 className="text-3xl font-black text-ash-200">Run Complete!</h2>
-                <p className="text-sm text-ash-500">You got <span className="font-black text-gold-400">{correctCount}</span> of <span className="font-black text-ash-200">{totalQuestions}</span> verses correct.</p>
+              <div className="flex flex-col gap-3">
+                {modeCard('blanks', 'Fill the Blank', 'Pick the missing words of the verse', <BookOpen size={26} color={P.leafEdge} strokeWidth={2.4} />, '1')}
+                {modeCard('builder', 'Verse Builder', 'Put the words back in order', <Layers size={26} color={P.sky} strokeWidth={2.4} />, '2')}
+                {modeCard('reference', 'Name the Reference', 'Say where the verse is from', <Search size={26} color={P.plum} strokeWidth={2.4} />, '3')}
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl border border-gold-500/20 bg-gold-700/12 p-4">
-                  <div className="text-[11px] font-black text-gold-400/80">Correct</div>
-                  <div className="mt-1 text-3xl font-black text-ash-200">{correctCount}<span className="text-lg text-ash-600">/{totalQuestions}</span></div>
-                </div>
-                <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                  <div className="text-[11px] font-black text-ash-500">Accuracy</div>
-                  <div className="mt-1 text-3xl font-black text-ash-200">{accuracy}%</div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-iron-800 bg-soot-900/50 p-4">
-                <div className="flex items-center justify-between">
-                  <div className="text-left">
-                    <div className="text-[11px] font-black text-ash-500">Points</div>
-                    <div className="text-3xl font-black text-ash-200">{score}</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[11px] font-black text-ash-500">Best Streak</div>
-                    <div className="text-3xl font-black text-ash-200">{bestStreak}x</div>
-                  </div>
-                </div>
-                <div className="mt-3 border-t border-iron-800 pt-3 text-xs text-ash-600">
-                  10 points per correct answer, plus a streak bonus (+2 for each answer in a row).
-                </div>
-              </div>
-
-              <button onClick={() => setAppState('menu')} className="btn-primary w-full py-3 font-bold rounded-xl">Continue</button>
             </div>
-          );
-        })()}
-      </div>
+          )}
+
+          {appState === 'difficulty' && pendingMode && activeSet && (
+            <div>
+              {header(modeLabels[pendingMode], 'Choose your level', 'Higher levels pull longer verses and hide more of the text.')}
+              <div className="flex flex-col gap-3">
+                {(['easy', 'normal', 'sealed'] as Difficulty[]).map((level, i) => {
+                  const cfg = difficultyConfig[level];
+                  const color = cfg.accent === 'green' ? P.leafEdge : cfg.accent === 'red' ? P.apple : '#F07A1A';
+                  return (
+                    <button key={level} type="button" onClick={() => startGame(pendingMode, level)} className="opt flex items-center gap-4 px-4 py-4 text-left">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style={{ ...fredoka, fontWeight: 700, fontSize: 20, background: '#F4FAF1', border: `3px solid ${color}`, color }}>{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block" style={{ ...fredoka, fontWeight: 600, fontSize: 20 }}>{cfg.label}</span>
+                        <span className="block" style={{ fontWeight: 700, fontSize: 14, color: P.muted }}>{cfg.blurb}</span>
+                      </span>
+                      <Kbd>{String(i + 1)}</Kbd>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </Page>
+      )}
 
       {selectedVerse && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button type="button" className="absolute inset-0 bg-soot-950/90" onClick={() => setSelectedVerse(null)} aria-label="Close verse modal" />
-          <div className="relative w-full max-w-3xl rounded-2xl border border-gold-500/30 bg-soot-900/85 shadow-2xl">
+          <button type="button" className="absolute inset-0 bg-black/40" onClick={() => setSelectedVerse(null)} aria-label="Close verse modal" />
+          <div className="relative w-full max-w-3xl rounded-[24px] border-2 border-b-[6px] border-iron-800 bg-white">
             <div className="flex items-center justify-between border-b border-iron-800 p-4">
               <div>
                 <div className="text-sm font-bold text-ash-200">VERSE</div>
                 <div className="mt-1 text-lg font-black text-ash-200">{selectedVerse.ref}</div>
               </div>
-              <button type="button" onClick={() => setSelectedVerse(null)} className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-iron-800/40">CLOSE</button>
+              <button type="button" onClick={() => setSelectedVerse(null)} className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-soot-700">CLOSE</button>
             </div>
             <div className="p-4 space-y-4">
-              <div className="rounded-xl border border-iron-800 bg-soot-900/70 p-4 text-sm leading-7 text-ash-200">{selectedVerse.text}</div>
-              <div className="rounded-xl border border-iron-800 bg-soot-900/50 p-4">
-                <div className="text-xs font-black text-ash-600">PREVIEW</div>
+              <div className="rounded-xl border border-iron-800 bg-white p-4 text-sm leading-7 text-ash-200">{selectedVerse.text}</div>
+              <div className="rounded-xl border border-iron-800 bg-white p-4">
+                <div className="font-display text-base font-bold text-ash-200">Preview</div>
                 <div className="mt-2 text-sm text-ash-300">{generateVersePreview(selectedVerse.text)}</div>
               </div>
             </div>
@@ -1114,20 +1087,20 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
 
       {showAllVerses && activeSet && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button type="button" className="absolute inset-0 bg-soot-950/90" onClick={() => setShowAllVerses(false)} aria-label="Close loaded verses modal" />
-          <div className="relative w-full max-w-4xl rounded-2xl border border-gold-500/30 bg-soot-900/90 shadow-2xl">
+          <button type="button" className="absolute inset-0 bg-black/40" onClick={() => setShowAllVerses(false)} aria-label="Close loaded verses modal" />
+          <div className="relative w-full max-w-4xl rounded-[24px] border-2 border-b-[6px] border-iron-800 bg-white">
             <div className="flex items-center justify-between border-b border-iron-800 p-4">
               <div>
-                <div className="text-sm font-bold text-ash-200">LOADED VERSES</div>
+                <div className="font-display text-xl font-bold text-ash-200">Loaded verses</div>
                 <div className="mt-1 text-lg font-black text-ash-200">{activeSet.title}</div>
-                <div className="text-xs text-ash-500">{activeSet.verses.length} passages loaded</div>
+                <div className="text-sm font-bold text-ash-400">{activeSet.verses.length} passages loaded</div>
               </div>
-              <button type="button" onClick={() => setShowAllVerses(false)} className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-iron-800/40">CLOSE</button>
+              <button type="button" onClick={() => setShowAllVerses(false)} className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-soot-700">CLOSE</button>
             </div>
             <div className="max-h-[70vh] overflow-y-auto p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {activeSet.verses.map((verse) => (
-                  <button key={verse.ref} type="button" onClick={() => { setShowAllVerses(false); setSelectedVerse(verse); }} className="rounded-xl border border-iron-800 bg-soot-900/50 px-4 py-3 text-left transition-colors hover:bg-iron-800/40 hover:border-gold-500/30">
+                  <button key={verse.ref} type="button" onClick={() => { setShowAllVerses(false); setSelectedVerse(verse); }} className="rounded-xl border border-iron-800 bg-white px-4 py-3 text-left transition-colors hover:bg-soot-700 hover:border-forge-500">
                     <div className="text-sm font-black text-ash-200">{verse.ref}</div>
                     <div className="mt-1 text-xs leading-snug text-ash-500">{generateVersePreview(verse.text)}</div>
                   </button>
@@ -1137,7 +1110,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

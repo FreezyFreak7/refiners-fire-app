@@ -2,17 +2,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import { signInAnonymously, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithCredential, linkWithPopup, type AuthError } from 'firebase/auth';
 import RevelationGame from './components/revelation-game/index';
 import MemoryGame from './components/memory-game/GameifiedMemoryGame';
-import MainMenu from './components/main-menu/MainMenu';
+import PathHome from './components/home/PathHome';
+import type { PathMode } from './utils/pathProgress';
 import AuthModal from './components/main-menu/AuthModal';
-import BackgroundShell from './components/main-menu/BackgroundShell';
+import AppShell, { type NavId } from './components/ui/AppShell';
 import LaunchAnimation from './components/main-menu/LaunchAnimation';
 import ProfilePage from './components/profile/ProfilePage';
 import QuizPlayScreen from './components/profile/QuizPlayScreen';
 import DailyChallenge from './components/daily/DailyChallenge';
 import FurnaceGame from './components/daily/FurnaceGame';
+import TriviaGame from './components/trivia/TriviaGame';
+import WordPuzzle from './components/word/WordPuzzle';
+import ReviewGame from './components/review/ReviewGame';
 import { auth } from './utils/firebase';
 import { subscribeUserProfile, type UserProfile } from './utils/userProfile';
-import { liveStreak, subscribeUserStats, type UserStats } from './utils/userStats';
+import { liveStreak, recordActivity, subscribeUserStats, type UserStats } from './utils/userStats';
 import { fetchSharedQuiz } from './utils/sharedQuiz';
 import type { Quiz } from './utils/quiz';
 
@@ -22,8 +26,13 @@ const App: React.FC = () => {
     const c = new URLSearchParams(window.location.search).get('room') || '';
     return /^[A-Za-z0-9]{4}$/.test(c) ? c.toUpperCase() : '';
   });
-  const [mode, setMode] = useState<'old_testament' | 'gospels' | 'new_testament' | 'revelation' | 'alpha_omega' | 'live_group' | 'profile' | 'daily' | 'furnace' | null>(sharedRoomCode ? 'live_group' : null);
+  const [mode, setMode] = useState<'old_testament' | 'gospels' | 'new_testament' | 'revelation' | 'alpha_omega' | 'live_group' | 'profile' | 'daily' | 'word' | 'review' | 'furnace' | 'trivia' | null>(sharedRoomCode ? 'live_group' : null);
 
+  // Set when a passage is opened from the path home: the solo game then starts at its level picker.
+  const [pathStart, setPathStart] = useState<{ chapterId: string; mode: PathMode } | null>(null);
+  const [pathBook, setPathBook] = useState<{ libraryId: 'old_testament' | 'new_testament'; book: string; mode: PathMode } | null>(null);
+  // Which trivia set to open: a PATH_UNITS id, null for the whole Bible, undefined to show the picker.
+  const [triviaUnit, setTriviaUnit] = useState<string | null | undefined>(undefined);
   const [showLaunch, setShowLaunch] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -146,15 +155,35 @@ const App: React.FC = () => {
     setMode(wasFromProfile ? 'profile' : null);
   };
 
+  // Word and review runs count toward the day streak for members; guests have no stored streak.
+  const recordPlay = async (kind: 'word' | 'review', versesCorrect: number, score: number) =>
+    isMember && user ? recordActivity(user.uid, { versesCorrect, mode: kind, score }) : null;
+
+  const goNav = (id: NavId) => {
+    if (id === 'learn') { setPathBook(null); setPathStart(null); setMode(null); }
+    else if (id === 'live') setMode('live_group');
+    else if (id === 'daily') setMode('daily');
+    else if (id === 'word') setMode('word');
+    else if (id === 'trivia') { setTriviaUnit(undefined); setMode('trivia'); }
+    else if (id === 'furnace') setMode('furnace');
+    else if (isMember) { setPlayingQuiz(null); setMode('profile'); }
+    else { setAuthModalTab('register'); setAuthModalOpen(true); }
+  };
+  const activeNav: NavId =
+    mode === 'live_group' ? 'live' : mode === 'daily' ? 'daily' : mode === 'word' ? 'word' : mode === 'review' ? 'learn' : mode === 'trivia' ? 'trivia' : mode === 'furnace' ? 'furnace' : mode === 'profile' ? 'profile' : 'learn';
+  const shell = (active: NavId, children: React.ReactNode) => (
+    <AppShell active={active} isMember={isMember} profile={profile} onNavigate={goNav} onOpenAuth={() => { setAuthModalTab('login'); setAuthModalOpen(true); }} onLogout={handleLogout}>
+      {children}
+    </AppShell>
+  );
+
   if (showLaunch) {
     return <LaunchAnimation onComplete={() => setShowLaunch(false)} />;
   }
 
   if (playingQuiz) {
     return (
-      <BackgroundShell>
-        <QuizPlayScreen quiz={playingQuiz.quiz} byline={playingQuiz.byline} onExit={exitQuiz} />
-      </BackgroundShell>
+      shell('profile', <QuizPlayScreen quiz={playingQuiz.quiz} byline={playingQuiz.byline} onExit={exitQuiz} />)
     );
   }
 
@@ -179,13 +208,23 @@ const App: React.FC = () => {
   if (!mode) {
     return (
       <>
-        <MainMenu
+        <PathHome
           isMember={isMember}
           profile={profile}
           streak={liveStreak(stats)}
+          freezes={stats?.freezes ?? 0}
+          versesRefined={stats?.versesRefined ?? 0}
+          onStartStep={(source, m) => {
+            if (source.kind === 'chapter') { setPathBook(null); setPathStart({ chapterId: source.chapterId, mode: m }); setMode('revelation'); }
+            else { setPathStart(null); setPathBook({ libraryId: source.libraryId, book: source.book, mode: m }); setMode(source.libraryId); }
+          }}
+          onSelectLibrary={(m) => setMode(m)}
+          onOpenLive={() => setMode('live_group')}
           onOpenDaily={() => setMode('daily')}
+          onOpenWord={() => setMode('word')}
+          onOpenReview={() => setMode('review')}
           onOpenFurnace={() => setMode('furnace')}
-          onSelectMode={(m) => setMode(m)}
+          onOpenTrivia={(unitId) => { setTriviaUnit(unitId); setMode('trivia'); }}
           onOpenAuth={(tab) => {
             setAuthModalTab(tab || 'login');
             setAuthModalOpen(true);
@@ -207,7 +246,7 @@ const App: React.FC = () => {
   }
 
   return (
-    <BackgroundShell>
+    shell(activeNav, <>
       {mode === 'profile' && isMember && user && (
         <ProfilePage
           user={user}
@@ -224,6 +263,9 @@ const App: React.FC = () => {
           onOpenAuth={openAuthOverResults}
         />
       )}
+      {mode === 'word' && <WordPuzzle onBack={() => setMode(null)} onRecord={(win) => recordPlay('word', win ? 1 : 0, win ? 1 : 0)} />}
+      {mode === 'review' && <ReviewGame onBack={() => setMode(null)} onRecord={(correct) => recordPlay('review', correct, correct)} />}
+      {mode === 'trivia' && <TriviaGame key={String(triviaUnit)} unitId={triviaUnit} onBack={() => setMode(null)} />}
       {mode === 'furnace' && (
         <FurnaceGame
           user={user}
@@ -235,9 +277,11 @@ const App: React.FC = () => {
       )}
       {(mode === 'old_testament' || mode === 'gospels' || mode === 'new_testament' || mode === 'alpha_omega') && (
         <MemoryGame
-          onBack={() => setMode(null)}
+          onBack={() => { setPathBook(null); setMode(null); }}
           isMember={isMember}
           initialSetId={mode}
+          initialBook={pathBook?.libraryId === mode ? pathBook.book : undefined}
+          initialMode={pathBook?.libraryId === mode ? (pathBook.mode === 'guess_verse' ? 'reference' : pathBook.mode) : undefined}
         />
       )}
       {(mode === 'revelation' || mode === 'live_group') && (
@@ -246,6 +290,7 @@ const App: React.FC = () => {
           onBack={() => {
             // Drop the ?room= param so a refresh doesn't reopen the invite.
             if (sharedRoomCode) { setSharedRoomCode(''); window.history.replaceState(null, '', window.location.pathname); }
+            setPathStart(null);
             setMode(null);
           }}
           username={profile?.username || undefined}
@@ -253,10 +298,12 @@ const App: React.FC = () => {
           authLoading={authLoading}
           isMember={isMember}
           initialAppState={mode === 'live_group' ? 'lobby' : 'actSelect'}
+          initialChapterId={mode === 'revelation' ? pathStart?.chapterId : undefined}
+          initialMode={mode === 'revelation' ? pathStart?.mode : undefined}
         />
       )}
       {authModal}
-    </BackgroundShell>
+    </>)
   );
 };
 

@@ -17,8 +17,8 @@
   font-weight: 400;
 
   color-scheme: light;
-  color: #453a32;
-  background-color: #fffcf5;
+  color: #2e3a31;
+  background-color: #ffffff;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -28,32 +28,32 @@
 
 a {
   font-weight: 500;
-  color: #2f9e54;
+  color: #25994f;
   text-decoration: inherit;
 }
 a:hover {
-  color: #23773d;
+  color: #1c7a3f;
 }
 
 @layer components {
   /* Panel: a soft white card with a hairline oat border and a short, flat drop edge. */
   .plate {
-    @apply relative rounded-2xl border border-iron-800 bg-soot-900/90;
-    box-shadow: 0 2px 0 #e4d9c4;
+    @apply relative rounded-[20px] border-2 border-b-[5px] border-iron-800 bg-white;
+    box-shadow: none;
   }
 
   /* A plate that is live: the element the player is about to act on. Sky wash, sky border. */
   .plate-hot {
     @apply border-ember-600/70 bg-ember-700/10;
-    box-shadow: 0 2px 0 rgba(72, 184, 240, 0.45);
+    box-shadow: 0 2px 0 #8dd3f2;
   }
 
   /* The one primary-action treatment: the chunky leaf-green button with a solid darker bottom edge
      that compresses on press. Label is bark-800, never white (white on leaf-500 is 2.4:1). */
   .btn-primary {
-    background-color: #43be6c;
-    color: #453a32;
-    border: 2px solid #2f9e54;
+    background-color: #3dbe6b;
+    color: #0f2e1b;
+    border: 2px solid #25994f;
     border-bottom-width: 5px;
     border-radius: 14px;
     transition: transform 0.08s ease, filter 0.15s ease;
@@ -66,10 +66,58 @@ a:hover {
     border-bottom-width: 2px;
   }
   .btn-primary:disabled {
-    background-color: #e4d9c4;
-    border-color: #d3c5a8;
-    color: #76675a;
+    background-color: #e8ede6;
+    border-color: #cbd5c8;
+    color: #5b695f;
     cursor: not-allowed;
+  }
+
+  /* Answer option / selectable card: white, a clear outline and a thicker bottom edge that
+     compresses on press. Selected and result states recolour the whole card in one tint. */
+  .opt {
+    background-color: #ffffff;
+    color: #2e3a31;
+    border: 2px solid #e3eadf;
+    border-bottom-width: 4px;
+    border-radius: 16px;
+    transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .opt:hover:not(:disabled) {
+    background-color: #f2fbf5;
+    border-color: #3dbe6b;
+    color: #1c7a3f;
+  }
+  .opt:active:not(:disabled) {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+  .opt-correct, .opt-correct:disabled {
+    background-color: #e9f8ee;
+    border-color: #3dbe6b;
+    color: #14532d;
+  }
+  .opt-wrong, .opt-wrong:disabled {
+    background-color: #fde4e0;
+    border-color: #e5604f;
+    color: #7a1f15;
+  }
+
+  /* Secondary action: same build as .btn-primary but white with a quiet outline. */
+  .btn-secondary {
+    background-color: #ffffff;
+    color: #2e3a31;
+    border: 2px solid #e3eadf;
+    border-bottom-width: 4px;
+    border-radius: 14px;
+    font-weight: 700;
+    transition: transform 0.08s ease, background-color 0.15s ease;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background-color: #f2fbf5;
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
   }
 
   /* Small label. Sentence case, no tracking: the old arcade-uppercase treatment is gone. */
@@ -83,10 +131,10 @@ a:hover {
   }
 }
 
-/* Hairline rule that fades out — used instead of boxing everything in a card. */
+/* Flat hairline rule. */
 .rule-fade {
   height: 1px;
-  background: linear-gradient(90deg, rgba(228, 217, 196, 0), rgba(228, 217, 196, 1), rgba(228, 217, 196, 0));
+  background: #e3eadf;
 }
 
 body {
@@ -139,8 +187,78 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .rf-launch { animation-delay: 1.2s; }
   .rf-launch-flame, .rf-launch-ring, .rf-launch-title, .rf-launch-tagline { animation-duration: 0.01s; animation-delay: 0s; }
-  .btn-primary { transition: none; }
-  .btn-primary:active:not(:disabled) { transform: none; }
+  .btn-primary, .opt, .btn-secondary { transition: none; }
+  .btn-primary:active:not(:disabled), .opt:active:not(:disabled), .btn-secondary:active:not(:disabled) { transform: none; }
+}
+
+
+/* --- Pill progress bar (Duolingo-style: rounded track, flat fill, faint shine stripe) --- */
+.progress-track {
+  height: 16px;
+  border-radius: 9999px;
+  background: #e8ede6;
+  overflow: hidden;
+}
+.progress-fill {
+  position: relative;
+  height: 100%;
+  min-width: 16px;
+  border-radius: 9999px;
+  background: #3dbe6b;
+  transition: width 0.4s ease;
+}
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 25%;
+  height: 30%;
+  border-radius: 9999px;
+  background: #ffffff;
+  opacity: 0.25;
+}
+
+/* --- Bottom feedback sheet: slides up after an answer, flat tint, hard top edge --- */
+@keyframes pippin-sheet-up {
+  0% { transform: translateY(100%); }
+  100% { transform: translateY(0); }
+}
+.feedback-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  border-top: 4px solid;
+  animation: pippin-sheet-up 0.2s cubic-bezier(0.35, 1.8, 0.35, 0.83) both;
+}
+.feedback-sheet-ok { background: #e9f8ee; border-color: #3dbe6b; }
+.feedback-sheet-bad { background: #fde4e0; border-color: #e5604f; }
+.feedback-icon {
+  display: flex;
+  height: 40px;
+  width: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #ffffff;
+}
+.feedback-icon-ok { background: #25994f; }
+.feedback-icon-bad { background: #c0402f; }
+
+/* Small pop on a correct answer. */
+@keyframes pippin-pop {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.feedback-icon-ok { animation: pippin-pop 0.3s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-sheet, .feedback-icon-ok { animation: none; }
+  .progress-fill { transition: none; }
 }
 
 /* Buttons carry no styling of their own — each one is dressed by its utility classes.
@@ -148,7 +266,8 @@ body {
    quietly overrode the design system on every unstyled button in the app.) */
 button {
   border: 0;
-  border-radius: 0;
+  /* Soft by default (same as .btn-primary); any rounded-* utility still wins. */
+  border-radius: 14px;
   padding: 0;
   font: inherit;
   color: inherit;
@@ -164,6 +283,24 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #2f9e54;
+  outline: 3px solid #1e8fcb;
   outline-offset: 2px;
+}
+
+/* --- Path home: gentle life. All of it is off under reduced motion. --- */
+@keyframes pippin-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes pippin-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes pippin-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes pippin-rise { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.pip-float { animation: pippin-float 2.6s ease-in-out infinite; }
+.pip-bob { animation: pippin-bob 2.2s ease-in-out infinite; }
+.pip-sway { animation: pippin-sway 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.pip-rise { animation: pippin-rise 0.22s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .pip-float, .pip-bob, .pip-sway, .pip-rise { animation: none; }
+}
+
+/* Inside the app shell the left nav is 248px wide on md and up; keep the feedback sheet clear of it. */
+@media (min-width: 768px) {
+  .has-side .feedback-sheet { left: 248px; }
 }

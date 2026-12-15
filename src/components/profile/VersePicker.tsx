@@ -93,10 +93,10 @@ const VersePicker: React.FC<VersePickerProps> = ({
     return (
       <div
         key={id}
-        className="flex items-start gap-3 rounded-xl border border-iron-800/60 bg-soot-900/50 p-3"
+        className="flex items-start gap-3 rounded-xl border border-iron-800 bg-white p-3"
       >
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-black text-gold-400">
+          <div className="text-xs font-black text-ember-400">
             {formatRef(verse)}
           </div>
           <div className="mt-1 text-sm text-ash-300">{verse.text}</div>
@@ -105,7 +105,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
           type="button"
           onClick={() => handleSelect(verse)}
           disabled={already || busyId === id}
-          className="btn-primary shrink-0 rounded-lg px-3 py-1.5 text-xs font-black disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-iron-800/40 disabled:text-ash-600"
+          className="btn-primary shrink-0 rounded-lg px-3 py-1.5 font-display text-sm font-bold disabled:cursor-not-allowed disabled:border-iron-800 disabled:bg-soot-700 disabled:text-ash-600"
         >
           {already ? 'ADDED' : busyId === id ? '…' : actionLabel}
         </button>
@@ -119,12 +119,12 @@ const VersePicker: React.FC<VersePickerProps> = ({
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <button
         type="button"
-        className="absolute inset-0 bg-soot-950/92"
+        className="absolute inset-0 bg-black/40"
         onClick={onClose}
         aria-label="Close verse picker"
       />
 
-      <div className="relative flex h-[80vh] w-full max-w-3xl flex-col rounded-2xl border border-gold-500/30 bg-soot-900/90 shadow-2xl ">
+      <div className="relative flex h-[80vh] w-full max-w-3xl flex-col rounded-2xl border-2 border-b-4 border-iron-800 bg-white ">
         <div className="flex items-center justify-between border-b border-iron-800 p-4">
           <div className="text-sm font-black text-ash-200">
             {title.toUpperCase()}
@@ -132,9 +132,9 @@ const VersePicker: React.FC<VersePickerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-iron-800/40"
+            className="rounded-lg px-3 py-1 text-xs font-bold text-ash-300 hover:bg-soot-700"
           >
-            CLOSE
+            Close
           </button>
         </div>
 
@@ -148,14 +148,14 @@ const VersePicker: React.FC<VersePickerProps> = ({
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder="Search “John 3:16” or “living water”"
-              className="w-full rounded-xl border border-iron-800 bg-soot-950/60 py-3 pl-9 pr-3 text-ash-200 outline-none focus:border-gold-500/60"
+              className="w-full rounded-xl border border-iron-800 bg-soot-850 py-3 pl-9 pr-3 text-ash-200 outline-none focus:border-ember-500"
             />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4">
           {loadError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-950/30 p-3 text-sm text-red-200">
+            <div className="rounded-xl border border-[#e5604f] bg-[#fde4e0] p-3 text-sm text-[#7a1f15]">
               {loadError}
             </div>
           )}
@@ -186,7 +186,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
                   key={name}
                   type="button"
                   onClick={() => setBook(name)}
-                  className="rounded-xl border border-iron-800/60 bg-soot-900/50 px-3 py-3 text-left text-sm font-bold text-ash-200 hover:border-gold-500/30 hover:bg-iron-800/40"
+                  className="rounded-xl border border-iron-800 bg-white px-3 py-3 text-left text-sm font-bold text-ash-200 hover:border-forge-500 hover:bg-soot-700"
                 >
                   {name}
                 </button>
@@ -199,7 +199,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
               <button
                 type="button"
                 onClick={() => setBook(null)}
-                className="mb-3 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
+                className="mb-3 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-forge-400"
               >
                 <ChevronLeft size={14} /> Books
               </button>
@@ -210,7 +210,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
                     key={n}
                     type="button"
                     onClick={() => setChapter(n)}
-                    className="rounded-lg border border-iron-800/60 bg-soot-900/50 py-2 text-sm font-bold text-ash-200 hover:border-gold-500/30 hover:bg-iron-800/40"
+                    className="rounded-lg border border-iron-800 bg-white py-2 text-sm font-bold text-ash-200 hover:border-forge-500 hover:bg-soot-700"
                   >
                     {n}
                   </button>
@@ -224,7 +224,7 @@ const VersePicker: React.FC<VersePickerProps> = ({
               <button
                 type="button"
                 onClick={() => setChapter(null)}
-                className="mb-3 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
+                className="mb-3 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-forge-400"
               >
                 <ChevronLeft size={14} /> {book}
               </button>

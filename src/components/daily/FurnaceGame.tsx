@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useEnterKey } from '../../utils/useEnterKey';
-import { ArrowLeft, Flame, Heart } from 'lucide-react';
+import { Heart, Sprout } from 'lucide-react';
+import { Card, FeedbackSheet, Kbd, Page, P, fredoka } from '../ui/Pippin';
 import Leaderboard from './Leaderboard';
 import { loadBible } from '../../utils/bible';
 import { FURNACE_LIVES, SurvivalDeck, timeForStreak } from '../../utils/survival';
@@ -118,10 +119,22 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
 
   useEnterKey(phase === 'reveal', proceed);
 
+  // 1 to 4 pick an answer while the clock runs.
+  useEffect(() => {
+    if (phase !== 'playing') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 4) answer(n - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, answer]);
+
   if (loadError) {
     return (
       <Shell onBack={onBack}>
-        <div className="rounded-md border border-red-500/30 bg-red-950/30 p-4 text-sm text-red-200">
+        <div className="rounded-md border border-[#e5604f] bg-[#fde4e0] p-4 text-sm text-[#7a1f15]">
           {loadError}
         </div>
       </Shell>
@@ -132,8 +145,8 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
     return (
       <Shell onBack={onBack}>
         <div className="flex flex-col items-center justify-center gap-4 py-20">
-          <Flame size={26} className="animate-pulse text-forge-400" />
-          <div className="struck text-3xl text-ash-200">Stoking the furnace</div>
+          <Sprout size={30} className="animate-pulse" color="#F07A1A" />
+          <div className="struck text-3xl text-ash-200">Gathering questions</div>
         </div>
       </Shell>
     );
@@ -142,39 +155,25 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
   if (phase === 'intro') {
     return (
       <Shell onBack={onBack}>
-        <div className="plate p-8 text-center">
-          <Flame size={30} className="mx-auto mb-4 text-forge-400" />
-          <div className="stamp mb-1">Survival</div>
-          <h2 className="struck text-5xl">The Furnace</h2>
-          <p className="mx-auto mt-4 max-w-sm text-base text-ash-400">
-            Answer as many as you can. You have {FURNACE_LIVES} lives, and the clock tightens the
-            longer you last. How far can you endure the fire?
+        <Card tone="leaf" className="px-6 py-8">
+          <div className="flex items-center gap-2" style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.08em' }}><Sprout size={16} strokeWidth={2.6} /> SURVIVAL</div>
+          <div className="mt-2" style={{ ...fredoka, fontWeight: 700, fontSize: 40, lineHeight: 1.08 }}>Sprout Sprint</div>
+          <p className="mt-3" style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.5 }}>
+            Answer as many as you can. You have {FURNACE_LIVES} lives, and the clock tightens the longer you last. How far can you sprint?
           </p>
-          {!isMember && (
-            <p className="mx-auto mt-3 max-w-sm text-sm text-gold-400">
-              Playing as a guest — sign in to post your run to the leaderboard.
-            </p>
-          )}
+          {!isMember && <p className="mt-3" style={{ fontWeight: 800, fontSize: 14 }}>Playing as a guest. Sign in to post your run to the leaderboard.</p>}
           <button
             type="button"
-            onClick={() => {
-              setLives(FURNACE_LIVES);
-              setStreak(0);
-              askNext(0);
-            }}
-            className="btn-primary mt-6 inline-flex items-center gap-2 px-8 py-3.5 font-display text-base font-semibold"
+            onClick={() => { setLives(FURNACE_LIVES); setStreak(0); askNext(0); }}
+            className="mt-6 inline-flex items-center gap-2 rounded-[14px] border-2 bg-white px-8 py-3.5"
+            style={{ ...fredoka, borderColor: P.leafEdge, borderBottomWidth: 5, fontWeight: 700, fontSize: 18 }}
           >
-            Enter the Furnace
+            Start sprinting
           </button>
-        </div>
+        </Card>
 
-        <div className="mt-4">
-          <Leaderboard
-            boardId={BOARD_ID}
-            title="World leaderboard · The Furnace"
-            highlightUid={user?.uid}
-            emptyText="No runs posted yet. Be the first to endure."
-          />
+        <div className="mt-5">
+          <Leaderboard boardId={BOARD_ID} title="World leaderboard · Sprout Sprint" highlightUid={user?.uid} emptyText="No runs posted yet. Be the first on the board." />
         </div>
       </Shell>
     );
@@ -183,68 +182,44 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
   if (phase === 'over') {
     return (
       <Shell onBack={onBack}>
-        <div className="plate p-8 text-center">
-          <Flame size={30} className="mx-auto mb-4 text-forge-400" />
-          <div className="stamp mb-1">You endured</div>
-          <div className="font-display text-6xl font-extrabold text-ash-200">{streak}</div>
-          <div className="mt-1 text-base text-ash-400">verses before the fire took you</div>
+        <Card className="px-6 py-8 text-center">
+          <Sprout size={40} className="mx-auto" color="#F07A1A" strokeWidth={2.4} />
+          <div className="mt-2" style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.08em', color: P.muted }}>YOU GOT</div>
+          <div style={{ ...fredoka, fontWeight: 700, fontSize: 64, lineHeight: 1.1 }}>{streak}</div>
+          <div style={{ fontWeight: 700, fontSize: 15, color: P.muted }}>{streak === 1 ? 'verse' : 'verses'} in a row</div>
 
           {newStreak !== null && (
-            <div className="mt-3 inline-flex items-center gap-2 border border-forge-500/50 bg-forge-700/15 px-4 py-1.5">
-              <Flame size={16} className="text-forge-400" />
-              <span className="font-display text-sm font-semibold text-ash-200">
-                {newStreak}-day streak
-              </span>
+            <div className="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-1.5" style={{ background: '#FFF1C7', border: '2px solid #FFC93C' }}>
+              <span style={{ ...fredoka, fontWeight: 700, fontSize: 15, color: '#5A3E00' }}>{newStreak}-day streak</span>
             </div>
           )}
 
           {isMember && user && !profile?.username ? (
             <ClaimUsername uid={user.uid} />
           ) : isMember ? (
-            <div className="mt-3 text-sm text-ash-500">
+            <div className="mt-4" style={{ fontWeight: 700, fontSize: 14, color: P.muted }}>
               {submitState === 'saving' && 'Posting your run…'}
-              {submitState === 'saved' && rank !== null && (
-                <span className="text-gold-400">World rank #{rank}</span>
-              )}
-              {submitState === 'error' && (
-                <span className="text-red-300">
-                  Could not post your run. The leaderboard rules may not be deployed yet.
-                </span>
-              )}
+              {submitState === 'saved' && rank !== null && <span style={{ ...fredoka, fontWeight: 700, fontSize: 18, color: P.leafEdge }}>World rank #{rank}</span>}
+              {submitState === 'error' && <span style={{ color: '#7a1f15' }}>Could not post your run. The leaderboard rules may not be deployed yet.</span>}
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={onOpenAuth}
-              className="btn-primary mt-4 inline-flex items-center gap-2 px-5 py-2.5 font-display text-xs font-semibold"
-            >
+            <button type="button" onClick={onOpenAuth} className="btn-primary mt-5 inline-flex items-center gap-2 px-6 py-3" style={{ ...fredoka, fontWeight: 700, fontSize: 16 }}>
               Sign in to post your run
             </button>
           )}
 
           <button
             type="button"
-            onClick={() => {
-              resetPost();
-              setResult(null);
-              setLives(FURNACE_LIVES);
-              setStreak(0);
-              askNext(0);
-            }}
-            className="mt-5 block w-full border border-iron-700 py-3 font-display text-sm font-semibold text-ash-300 hover:border-forge-400 hover:text-forge-400"
+            onClick={() => { resetPost(); setResult(null); setLives(FURNACE_LIVES); setStreak(0); askNext(0); }}
+            className="btn-secondary mx-auto mt-5 block w-full max-w-xs py-3"
+            style={{ ...fredoka, fontSize: 16 }}
           >
             Try again
           </button>
-        </div>
+        </Card>
 
-        <div className="mt-4">
-          <Leaderboard
-            boardId={BOARD_ID}
-            title="World leaderboard · The Furnace"
-            highlightUid={user?.uid}
-            emptyText="No runs posted yet. Be the first to endure."
-            refreshKey={boardRefresh}
-          />
+        <div className="mt-5">
+          <Leaderboard boardId={BOARD_ID} title="World leaderboard · Sprout Sprint" highlightUid={user?.uid} emptyText="No runs posted yet. Be the first on the board." refreshKey={boardRefresh} />
         </div>
       </Shell>
     );
@@ -254,90 +229,55 @@ const FurnaceGame: React.FC<FurnaceGameProps> = ({ user, isMember, profile, onBa
   const answered = phase === 'reveal';
   const pct = questionTime > 0 ? Math.max(0, Math.min(100, (msLeft / questionTime) * 100)) : 0;
   const urgent = msLeft < 3500;
+  const gotIt = answered && picked === question!.correctIndex;
 
-  const optionClass = (i: number) => {
-    if (!answered) return 'border-iron-800 bg-soot-900/70 text-ash-200 hover:border-forge-400/50 hover:bg-iron-800/40';
-    if (i === question!.correctIndex) return 'border-green-400/60 bg-green-500/15 text-green-200';
-    if (i === picked) return 'border-red-500/50 bg-red-950/30 text-red-200';
-    return 'border-iron-800/60 bg-soot-900/50 text-ash-600';
+  const optClass = (i: number) => {
+    if (!answered) return '';
+    if (i === question!.correctIndex) return 'opt-correct';
+    if (i === picked) return 'opt-wrong';
+    return '';
   };
 
   return (
     <Shell onBack={onBack}>
-      <div className="plate p-6">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-1">
-            {Array.from({ length: FURNACE_LIVES }).map((_, i) => (
-              <Heart
-                key={i}
-                size={16}
-                className={i < lives ? 'fill-forge-500 text-forge-500' : 'text-iron-700'}
-              />
-            ))}
-          </div>
-          <div className="font-display text-sm font-bold text-ash-300">
-            Streak <span className="text-forge-400">{streak}</span>
-          </div>
-        </div>
-
-        <div className="mb-5 h-1 overflow-hidden rounded-full bg-soot-950">
-          <div
-            className={`h-full transition-[width] duration-100 ease-linear ${urgent ? 'bg-red-500' : 'bg-forge-500'}`}
-            style={{ width: answered ? '0%' : `${pct}%` }}
-          />
-        </div>
-
-        <div className="mb-2 text-sm font-black text-gold-400">
-          {question!.reference}
-        </div>
-        <div className="mb-6 text-xl font-bold leading-relaxed text-ash-200">{question!.prompt}</div>
-
-        <div className="space-y-2.5">
-          {question!.options.map((option, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => !answered && answer(i)}
-              disabled={answered}
-              className={`w-full rounded-md border px-4 py-3.5 text-left text-base font-bold transition-colors disabled:cursor-default ${optionClass(i)}`}
-            >
-              {option}
-            </button>
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-1" aria-label={`${lives} lives left`}>
+          {Array.from({ length: FURNACE_LIVES }).map((_, i) => (
+            <Heart key={i} size={24} strokeWidth={2.4} fill={i < lives ? '#F5564A' : 'none'} color={i < lives ? '#C93A30' : '#CBD5C8'} />
           ))}
         </div>
-
-        {answered && (
-          <button
-            type="button"
-            onClick={proceed}
-            className="btn-primary mt-5 w-full py-3 font-display text-sm font-semibold"
-          >
-            {picked !== null && question?.correctIndex === picked
-              ? 'Next'
-              : lives <= 0
-                ? 'See results'
-                : `Continue · ${lives} ${lives === 1 ? 'life' : 'lives'} left`}
-          </button>
-        )}
+        <div className="h-4 flex-1 overflow-hidden rounded-full" style={{ background: '#E8EDE6' }} aria-hidden="true">
+          <div className="h-full rounded-full transition-[width] duration-100 ease-linear" style={{ width: answered ? '0%' : `${pct}%`, background: urgent ? '#E5604F' : P.leaf }} />
+        </div>
+        <div className="rounded-full px-3 py-0.5" style={{ ...fredoka, fontWeight: 700, background: P.leafTint, color: '#1C7A3F' }}>{streak} in a row</div>
       </div>
+
+      <div className="mt-8" style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.08em', color: P.sky }}>{question!.reference.toUpperCase()}</div>
+      <h1 className="mt-2" style={{ fontWeight: 800, fontSize: 24, lineHeight: 1.4 }}>{question!.prompt}</h1>
+
+      <div className="mt-6 flex flex-col gap-3 pb-44">
+        {question!.options.map((option, i) => (
+          <button key={i} type="button" onClick={() => !answered && answer(i)} disabled={answered} className={`opt flex items-center gap-3 px-4 py-3.5 text-left ${optClass(i)}`} style={{ fontWeight: 800, fontSize: 17 }}>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 text-sm" style={{ borderColor: 'rgba(0,0,0,.18)' }}>{i + 1}</span>
+            <span>{option}</span>
+          </button>
+        ))}
+      </div>
+
+      {answered && (
+        <FeedbackSheet kind={gotIt ? 'correct' : 'incorrect'} title={gotIt ? 'Correct' : picked === null ? "Time's up" : 'Not quite'}>
+          {!gotIt && <div className="mt-1" style={{ fontWeight: 800, fontSize: 16 }}>Answer: {question!.options[question!.correctIndex]}</div>}
+          <button type="button" onClick={proceed} className="btn-primary mt-3 inline-flex items-center gap-2 px-6 py-2.5" style={{ ...fredoka, fontWeight: 700, fontSize: 16 }}>
+            {gotIt ? 'Continue' : lives <= 0 ? 'See results' : `Continue · ${lives} ${lives === 1 ? 'life' : 'lives'} left`} <Kbd>Enter</Kbd>
+          </button>
+        </FeedbackSheet>
+      )}
     </Shell>
   );
 };
 
 const Shell: React.FC<{ onBack: () => void; children: React.ReactNode }> = ({ onBack, children }) => (
-  <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col px-6 py-10">
-    <div className="mb-6 flex items-center justify-between">
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-2 border border-iron-800 bg-soot-900/70 px-4 py-2 font-display text-sm font-semibold text-ash-300 hover:bg-iron-800/40"
-      >
-        <ArrowLeft size={16} /> Menu
-      </button>
-      <div className="stamp">The Furnace</div>
-    </div>
-    {children}
-  </div>
+  <Page onBack={onBack} backLabel="Back to the path">{children}</Page>
 );
 
 export default FurnaceGame;

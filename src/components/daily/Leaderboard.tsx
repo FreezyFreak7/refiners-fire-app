@@ -45,7 +45,7 @@ const Leaderboard: React.FC<LeaderboardProps> = ({
 
   return (
     <div className="plate p-5">
-      <div className="stamp mb-3">{title}</div>
+      <div className="mb-3" style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 19 }}>{title}</div>
 
       {entries === null ? (
         <div className="flex items-center justify-center gap-2 py-8 text-sm text-ash-500">
@@ -63,23 +63,23 @@ const Leaderboard: React.FC<LeaderboardProps> = ({
             return (
               <li
                 key={entry.uid}
-                className={`flex items-center gap-3 rounded-md px-3 py-2 ${
-                  you ? 'bg-gold-700/15 ring-1 ring-gold-500/40' : ''
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 ${
+                  you ? 'border-2 border-[#3DBE6B] bg-[#E9F8EE]' : i === 0 ? 'bg-[#FFF1C7]' : ''
                 }`}
               >
                 <span className="w-6 shrink-0 text-right font-display text-base font-bold text-ash-500">
                   {i + 1}
                 </span>
                 {src ? (
-                  <img src={src} alt="" className="h-8 w-8 rounded-full border border-gold-500/40" />
+                  <img src={src} alt="" className="h-8 w-8 rounded-full border-2 border-[#E3EADF]" />
                 ) : (
                   <span className="h-8 w-8 rounded-full border border-iron-700 bg-soot-800" />
                 )}
                 <span className="min-w-0 flex-1 truncate text-base font-bold text-ash-200">
                   {entry.username}
-                  {you && <span className="ml-1 text-xs text-gold-400">(you)</span>}
+                  {you && <span className="ml-1 text-xs font-extrabold text-[#25994F]">you</span>}
                 </span>
-                <span className="font-display text-base font-bold text-gold-400">{entry.score}</span>
+                <span className="font-display text-base font-bold text-[#2E3A31]">{entry.score}</span>
               </li>
             );
           })}

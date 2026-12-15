@@ -28,7 +28,7 @@ const ClaimUsername: React.FC<{ uid: string }> = ({ uid }) => {
 
   return (
     <form onSubmit={submit} className="mt-4 text-left">
-      <label htmlFor="claim-username" className="mb-1 block text-xs text-ash-500">
+      <label htmlFor="claim-username" className="mb-1 block text-sm font-bold text-ash-500">
         Pick a username to post this score to the world leaderboard.
       </label>
       <div className="flex gap-2">
@@ -49,7 +49,7 @@ const ClaimUsername: React.FC<{ uid: string }> = ({ uid }) => {
           {saving ? 'Saving…' : 'Post'}
         </button>
       </div>
-      {error && <div role="alert" className="mt-1 text-xs text-red-300">{error}</div>}
+      {error && <div role="alert" className="mt-1 text-xs text-[#7a1f15]">{error}</div>}
     </form>
   );
 };

@@ -1,7 +1,6 @@
 import type { BibleData } from './bible';
 import { shuffleArray } from './helpers';
 import type { ClassQuiz } from '../data/classQuizzes';
-import { EXAM_ITEMS } from '../data/examQuizzes';
 import { buildWordPool, cleanWord, pickBlankIndexes, pickDistractors } from './blanks';
 
 /**
@@ -86,7 +85,7 @@ export const roomQuestionMs = (q: RoomQuestion | undefined, baseMs: number) => {
   return baseMs;
 };
 
-export type LibraryMode = 'blanks' | 'reference';
+export type LibraryMode = 'blanks' | 'reference' | 'builder';
 
 /** The libraries a live room can draw from, mapped to the books each covers. */
 export type RoomSource =
@@ -96,7 +95,6 @@ export type RoomSource =
   | 'gospels'
   | 'alpha_omega'
   | 'class'
-  | 'exam'
   | 'quiz';
 
 export const ROOM_SOURCE_LABELS: Record<RoomSource, string> = {
@@ -106,7 +104,6 @@ export const ROOM_SOURCE_LABELS: Record<RoomSource, string> = {
   gospels: 'The Gospels',
   alpha_omega: 'Alpha & Omega',
   class: 'Class Quizzes',
-  exam: 'Graduation Exam',
   quiz: 'My Quiz',
 };
 
@@ -200,6 +197,27 @@ const buildReference = (verse: VerseRecord, pool: VerseRecord[]): RoomQuestion =
   return { kind: 'choice', prompt: `"${preview}"`, verse: '', options: shuffleArray([verse.ref, ...distractors]), blank: verse.ref };
 };
 
+/** Splits a verse into ordered chunks of a few words each: shorter chunks for long verses, so a builder stays about 4 to 8 pieces. */
+export const chunkVerse = (text: string): string[] => {
+  const words = text.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const size = words.length > 24 ? 4 : words.length > 12 ? 3 : 2;
+  const chunks: string[] = [];
+  for (let i = 0; i < words.length; i += size) chunks.push(words.slice(i, i + size).join(' '));
+  // A one-word tail reads badly as its own piece, so fold it into the last chunk.
+  if (chunks.length > 2 && chunks[chunks.length - 1].split(' ').length === 1) {
+    const tail = chunks.pop() as string;
+    chunks[chunks.length - 1] += ` ${tail}`;
+  }
+  return chunks;
+};
+
+/** One verse -> a verse-builder question (put the pieces back in order). */
+export const buildBuilder = (text: string, ref: string): RoomQuestion | null => {
+  const chunks = chunkVerse(text);
+  if (chunks.length < 2) return null;
+  return { kind: 'builder', prompt: 'Put the verse in order.', verse: ref, chunks: scrambleChunks(chunks), blank: chunks.join(' ') };
+};
+
 /**
  * Build a shared round of `count` questions from a Bible library. The host runs this once and
  * writes the result into the session, so every player renders the identical set in identical order.
@@ -212,12 +230,15 @@ export const buildLibraryPool = (data: BibleData, books: string[], mode: Library
   if (mode === 'reference') {
     return shuffleArray(verses).slice(0, n).map((v) => buildReference(v, verses));
   }
+  if (mode === 'builder') {
+    return verses.map((v) => buildBuilder(v.text, v.ref)).filter((q): q is RoomQuestion => q !== null).slice(0, n);
+  }
   const wordPool = buildWordPool(verses.map((v) => v.text));
   return verses.map((v) => buildBlank(v, wordPool)).filter((q): q is RoomQuestion => q !== null).slice(0, n);
 };
 
 // Shuffle until the order differs from the answer (when it can), so a builder is never pre-solved.
-const scrambleChunks = (chunks: string[]): string[] => {
+export const scrambleChunks = (chunks: string[]): string[] => {
   const answer = chunks.join(' ');
   let out = shuffleArray(chunks);
   for (let i = 0; i < 10 && out.join(' ') === answer && new Set(chunks).size > 1; i += 1) out = shuffleArray(chunks);
@@ -232,46 +253,6 @@ export const buildClassQuizPool = (quiz: ClassQuiz): RoomQuestion[] =>
         ? { kind: 'choice', prompt: q.prompt, verse: q.verse, options: shuffleArray([q.answers[0], ...q.decoys]), blank: q.answers[0] }
         : { kind: 'multi', prompt: q.prompt, verse: q.verse, options: shuffleArray([...q.answers, ...q.decoys]), answers: q.answers, blank: q.answers.join(MULTI_BLANK_SEPARATOR) }
       : { kind: 'builder', prompt: q.prompt ?? 'Put the verse in order.', verse: q.verse, chunks: scrambleChunks(q.chunks), blank: q.chunks.join(' ') });
-
-export type ExamMode = 'builder' | 'blanks' | 'write' | 'mix';
-export const EXAM_MODE_LABELS: Record<ExamMode, string> = { builder: 'Builder', blanks: 'Fill in the Blanks', write: 'Write the Answer', mix: 'Mix' };
-/** Which questions of the exam a room plays. */
-export const EXAM_RANGES: { id: string; label: string; from: number; to: number }[] = [
-  { id: 'all', label: 'All 40 questions', from: 1, to: 40 },
-  { id: '1-10', label: 'Questions 1–10', from: 1, to: 10 },
-  { id: '11-20', label: 'Questions 11–20', from: 11, to: 20 },
-  { id: '21-30', label: 'Questions 21–30', from: 21, to: 30 },
-  { id: '31-40', label: 'Questions 31–40', from: 31, to: 40 },
-];
-
-export const examItemsInRange = (rangeId: string) => {
-  const r = EXAM_RANGES.find((x) => x.id === rangeId) || EXAM_RANGES[0];
-  return EXAM_ITEMS.filter((it) => it.n >= r.from && it.n <= r.to);
-};
-
-/** The Graduation Exam as room questions, in exam order. In Mix each answer is asked one random way. */
-export const buildExamPool = (mode: ExamMode, rangeId: string): RoomQuestion[] => {
-  const out: RoomQuestion[] = [];
-  for (const it of examItemsInRange(rangeId)) {
-    const verse = `Exam Q${it.n}${it.label}`;
-    const ways: Exclude<ExamMode, 'mix'>[] = mode === 'mix' ? (it.chunks.length ? ['blanks', 'write', 'builder'] : ['blanks', 'write']) : [mode];
-    const way = ways[Math.floor(Math.random() * ways.length)];
-    if (way === 'blanks') {
-      out.push(it.blanks.length === 1
-        ? { kind: 'choice', prompt: it.blankPrompt, verse, options: shuffleArray([it.blanks[0], ...it.decoys]), blank: it.blanks[0] }
-        : { kind: 'multi', prompt: it.blankPrompt, verse, options: shuffleArray([...it.blanks, ...it.decoys]), answers: it.blanks, blank: it.blanks.join(MULTI_BLANK_SEPARATOR) });
-    } else if (way === 'write') {
-      out.push({ kind: 'typed', prompt: it.ask, verse, blank: it.answer });
-    } else if (it.chunks.length) {
-      // Builder is skipped for answers too short to build; long ones are asked in several parts.
-      it.chunks.forEach((group, g) => {
-        const suffix = it.chunks.length > 1 ? ` (part ${g + 1} of ${it.chunks.length})` : '';
-        out.push({ kind: 'builder', prompt: `Put the answer in order: ${it.ask}${suffix}`, verse: verse + suffix, chunks: scrambleChunks(group), blank: group.join(' ') });
-      });
-    }
-  }
-  return out;
-};
 
 const wordKey = (w: string) => w.toLowerCase().replace(/[^a-z0-9]+/g, '');
 

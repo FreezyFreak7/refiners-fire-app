@@ -1,3 +1,4 @@
+import { ProgressPill, FeedbackSheet, Kbd } from '../ui/Pippin';
 import React, { useMemo, useRef, useState } from 'react';
 import { useEnterKey } from '../../utils/useEnterKey';
 import { ArrowLeft, CheckCircle, RotateCcw, Trophy, XCircle } from 'lucide-react';
@@ -31,7 +32,7 @@ const VerseBuilderBoard: React.FC<{
 
   return (
     <div className="space-y-4">
-      <div className="min-h-[3rem] rounded-xl border border-iron-800 bg-soot-950/40 p-3">
+      <div className="min-h-[3rem] rounded-xl border border-iron-800 bg-soot-850 p-3">
         {placed.length === 0 ? (
           <span className="text-sm text-ash-600">Tap the chunks below in order…</span>
         ) : (
@@ -41,7 +42,7 @@ const VerseBuilderBoard: React.FC<{
             {placed.map((chunk, i) => (
               <div
                 key={`${chunk}-${i}`}
-                className="inline-flex items-stretch overflow-hidden rounded-lg border border-gold-500/40 bg-gold-700/15"
+                className="inline-flex items-stretch overflow-hidden rounded-lg border border-iron-800 bg-forge-500/10"
               >
                 <button
                   type="button"
@@ -54,7 +55,7 @@ const VerseBuilderBoard: React.FC<{
                       return n;
                     })
                   }
-                  className="px-1.5 text-ash-400 hover:bg-gold-700/30 disabled:opacity-25"
+                  className="px-1.5 text-ash-400 hover:bg-forge-500/10 disabled:opacity-25"
                 >
                   ‹
                 </button>
@@ -80,7 +81,7 @@ const VerseBuilderBoard: React.FC<{
                       return n;
                     })
                   }
-                  className="px-1.5 text-ash-400 hover:bg-gold-700/30 disabled:opacity-25"
+                  className="px-1.5 text-ash-400 hover:bg-forge-500/10 disabled:opacity-25"
                 >
                   ›
                 </button>
@@ -100,7 +101,7 @@ const VerseBuilderBoard: React.FC<{
                 setPlaced((pl) => [...pl, chunk]);
                 setPool((p) => p.filter((_, idx) => idx !== i));
               }}
-              className="rounded-lg border border-iron-800 bg-soot-900/70 px-3 py-1.5 text-sm font-bold text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+              className="opt px-3.5 py-2 text-base font-extrabold"
             >
               {chunk}
             </button>
@@ -112,7 +113,7 @@ const VerseBuilderBoard: React.FC<{
         <button
           type="button"
           onClick={() => onSubmit([...placed])}
-          className="btn-primary w-full rounded-xl py-3 text-sm font-black"
+          className="btn-primary w-full py-3 font-display text-lg font-bold"
         >
           Check order
         </button>
@@ -187,8 +188,8 @@ const BlanksBoard: React.FC<{
               onClick={() => clearSlot(i)}
               className={`mx-1 inline-block min-w-[4rem] rounded border-b-2 px-2 text-center align-baseline ${
                 bankIdx === null
-                  ? 'border-gold-500/50 text-transparent'
-                  : 'border-gold-500 bg-gold-700/15 text-gold-200'
+                  ? 'border-forge-500 text-transparent'
+                  : 'border-forge-500 bg-forge-500/10 text-ember-400'
               }`}
             >
               {bankIdx === null ? '···' : question.options[bankIdx]}
@@ -205,7 +206,7 @@ const BlanksBoard: React.FC<{
               type="button"
               disabled={usedBank.has(i)}
               onClick={() => fillNext(i)}
-              className="rounded-lg border border-iron-800 bg-soot-900/70 px-3 py-1.5 text-sm font-bold text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40 disabled:opacity-30"
+              className="opt px-3.5 py-2 text-base font-extrabold disabled:opacity-30"
             >
               {word}
             </button>
@@ -217,7 +218,7 @@ const BlanksBoard: React.FC<{
         <button
           type="button"
           onClick={() => onSubmit(filledWords())}
-          className="btn-primary w-full rounded-xl py-3 text-sm font-black"
+          className="btn-primary w-full py-3 font-display text-lg font-bold"
         >
           Check answer
         </button>
@@ -237,10 +238,10 @@ const TypedBoard: React.FC<{
 
   // Colour each blank green/red once answered — no hints, so no answer ever leaks into another.
   const inputClass = (i: number) => {
-    if (!answered) return 'border-gold-500/50 bg-soot-950/40 text-gold-100 focus:border-gold-400';
+    if (!answered) return 'border-forge-500 bg-soot-850 text-ember-400 focus:border-ember-500';
     return matchesTypedAnswer(inputs[i], question.answers[i])
-      ? 'border-green-500 bg-green-500/10 text-green-200'
-      : 'border-red-500 bg-red-950/20 text-red-200';
+      ? 'border-[#3dbe6b] bg-[#e9f8ee] text-[#14532d]'
+      : 'border-[#e5604f] bg-[#fde4e0] text-[#7a1f15]';
   };
 
   // Enter jumps to the next blank instead of submitting, so you never have to reach for the mouse mid-question.
@@ -281,7 +282,7 @@ const TypedBoard: React.FC<{
         <button
           type="submit"
           disabled={!inputs.every((t) => t.trim())}
-          className="btn-primary w-full rounded-xl py-3 text-sm font-black disabled:opacity-40"
+          className="btn-primary w-full py-3 font-display text-lg font-bold disabled:opacity-40"
         >
           Check answer
         </button>
@@ -343,27 +344,25 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
     const pct = total ? Math.round((score / total) * 100) : 0;
 
     return (
-      <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-8 text-center">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-gold-400/30 bg-gold-500/15 text-gold-400">
-          <Trophy size={30} />
-        </div>
-        <h2 className="text-2xl font-black text-ash-200">{quiz.name}</h2>
+      <div className="plate p-8 text-center">
+        <Trophy size={44} className="mx-auto mb-3 text-[#E0A21A]" strokeWidth={2.2} />
+        <h2 className="font-display text-3xl font-bold text-ash-200">{quiz.name}</h2>
         <div className="mt-2 text-sm text-ash-500">
-          You scored <span className="font-black text-gold-400">{score}</span> out of {total} ({pct}%)
+          You scored <span className="font-black text-ember-400">{score}</span> out of {total} ({pct}%)
         </div>
 
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             type="button"
             onClick={restart}
-            className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-xs font-black"
+            className="btn-primary inline-flex items-center gap-2 px-6 py-3 font-display text-base font-bold"
           >
             <RotateCcw size={14} /> Play again
           </button>
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-2 rounded-xl border border-iron-800 bg-soot-900/70 px-5 py-3 text-xs font-black text-ash-200 hover:bg-iron-800/40"
+            className="btn-secondary inline-flex items-center gap-2 px-6 py-3 font-display text-base"
           >
             <ArrowLeft size={14} /> Back to quizzes
           </button>
@@ -378,48 +377,39 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
   const gotItRight = answered && isCorrect(question, answer);
 
   const optionClass = (selected: boolean, correct: boolean) => {
-    if (!answered) {
-      return 'border-iron-800 bg-soot-900/70 text-ash-200 hover:border-gold-500/40 hover:bg-iron-800/40';
-    }
-    if (correct) return 'border-green-400/60 bg-green-500/15 text-green-200';
-    if (selected) return 'border-red-500/50 bg-red-950/30 text-red-200';
-    return 'border-iron-800/60 bg-soot-900/50 text-ash-600';
+    if (!answered) return 'opt';
+    if (correct) return 'opt opt-correct';
+    if (selected) return 'opt opt-wrong';
+    return 'opt opacity-60';
   };
 
   return (
-    <div className="rounded-2xl border border-iron-800/60 bg-soot-900/70 p-6">
-      <div className="mb-4 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={onExit}
-          className="inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
-        >
-          <ArrowLeft size={14} /> Quit
-        </button>
-        <div className="text-xs font-black text-ash-600">
-          Question {index + 1} of {total} · Score {score}
-        </div>
+    <div>
+      <div className="mb-6 flex items-center gap-4">
+        <ProgressPill className="flex-1" value={(index + (answered ? 1 : 0)) / Math.max(total, 1)} />
+        <span className="font-display text-base font-bold text-ash-400">{index + 1}/{total}</span>
+        <span className="rounded-full bg-[#FFF1C7] px-3 py-0.5 font-display text-base font-bold text-[#5A3E00]" title="Correct so far">{score}</span>
       </div>
 
       {question.reference && question.kind !== 'mc' && question.kind !== 'tf' && (
-        <div className="mb-2 text-sm font-black text-gold-400">{question.reference}</div>
+        <div className="mb-2 text-sm font-black text-ember-400">{question.reference}</div>
       )}
       {(question.kind === 'mc' || question.kind === 'tf') && (
-        <div className="mb-5 text-xl font-bold leading-relaxed text-ash-200">{question.prompt}</div>
+        <div className="mb-5 text-2xl font-extrabold leading-snug text-ash-200">{question.prompt}</div>
       )}
       {question.kind === 'builder' && (
         <div className="mb-5 text-xl font-bold leading-relaxed text-ash-200">Put the verse back in order.</div>
       )}
 
       {question.kind === 'mc' && (
-        <div className="space-y-2">
+        <div className="space-y-3">
           {question.options.map((option, i) => (
             <button
               key={i}
               type="button"
               onClick={() => submit(i)}
               disabled={answered}
-              className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-base font-bold transition-colors disabled:cursor-default ${optionClass(
+              className={`flex w-full items-center justify-between px-4 py-3.5 text-left text-lg font-extrabold disabled:cursor-default ${optionClass(
                 answer === i,
                 i === question.correctIndex,
               )}`}
@@ -444,7 +434,7 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
               type="button"
               onClick={() => submit(value)}
               disabled={answered}
-              className={`rounded-xl border py-4 text-sm font-black transition-colors disabled:cursor-default ${optionClass(
+              className={`py-4 text-lg font-extrabold disabled:cursor-default ${optionClass(
                 answer === value,
                 value === question.isTrue,
               )}`}
@@ -465,38 +455,19 @@ const QuizPlayer: React.FC<QuizPlayerProps> = ({ quiz, onExit }) => {
       )}
 
       {answered && (
-        <div
-          className={`mt-5 rounded-xl border p-4 ${
-            gotItRight
-              ? 'border-green-500/30 bg-green-950/20'
-              : 'border-red-500/30 bg-red-950/20'
-          }`}
-        >
-          <div
-            className={`text-xs font-black ${
-              gotItRight ? 'text-green-300' : 'text-red-300'
-            }`}
-          >
-            {gotItRight ? 'Correct' : `Not quite — the answer was “${correctLabel}”`}
-          </div>
-
-          {question.explanation && (
-            <div className="mt-2 text-sm text-ash-300">{question.explanation}</div>
-          )}
-          {question.reference && (
-            <div className="mt-1 text-xs font-black text-gold-400">
-              {question.reference}
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={next}
-            className="btn-primary mt-4 w-full rounded-xl py-3 text-sm font-black"
-          >
-            {index + 1 >= total ? 'See results' : 'Next question'}
-          </button>
-        </div>
+        <>
+          <div className="h-44" aria-hidden="true" />
+          <FeedbackSheet kind={gotItRight ? 'correct' : 'incorrect'} title={gotItRight ? 'Nice work!' : 'Not quite'}>
+            {!gotItRight && (
+              <div className="mt-1 text-sm font-bold text-[#7a1f15]">The answer was “{correctLabel}”</div>
+            )}
+            {question.explanation && <div className="mt-1 text-base font-bold text-ash-200">{question.explanation}</div>}
+            {question.reference && <div className="mt-1 text-xs font-black text-ember-400">{question.reference}</div>}
+            <button type="button" onClick={next} className="btn-primary mt-3 inline-flex items-center gap-2 px-6 py-2.5 font-display text-base font-bold">
+              {index + 1 >= total ? 'See results' : 'Continue'} <Kbd>Enter</Kbd>
+            </button>
+          </FeedbackSheet>
+        </>
       )}
     </div>
   );

@@ -18,37 +18,37 @@ export default {
       colors: {
         // Soot -> surfaces. Cream and oat, warm, never cool grey.
         soot: {
-          950: '#FFFCF5', // cream-50: page ground
+          950: '#FFFFFF', // page ground (white, as on the path home)
           900: '#FFFFFF', // panels
-          850: '#FBF7EC',
-          800: '#F6F0E3', // oat-100
-          700: '#EFE7D6',
-          600: '#E4D9C4', // oat-300
+          850: '#F7FBF5',
+          800: '#F1F9EC', // garden-tint
+          700: '#E8EDE6',
+          600: '#E3EADF', // line
         },
         // Ash -> text. 200 is the darkest (primary text); 600 is the dimmest and still passes AA
         // (>= 4.5:1) on cream and on white panels. Do not lighten.
         ash: {
-          200: '#453A32', // bark-800
-          300: '#54483F',
-          400: '#625547',
-          500: '#6E6054',
-          600: '#76675A',
+          200: '#2E3A31', // ink
+          300: '#3A4A3F',
+          400: '#5B695F', // muted
+          500: '#5B695F',
+          600: '#5B695F',
         },
         // Forge -> primary action green (leaf). 500 is the fill; 400 and 300 are the dark greens used
         // for text and hover text; 700/600 are the darker button edge.
         forge: {
-          700: '#2F9E54', // leaf-700: button bottom edge
-          600: '#3AAE5E',
-          500: '#43BE6C', // leaf-500: fill
-          400: '#23773D', // text / hover text on light
-          300: '#1B5E31',
+          700: '#25994F', // leaf edge
+          600: '#33AC5C',
+          500: '#3DBE6B', // leaf fill
+          400: '#1C7A3F', // text / hover text on light
+          300: '#15602F',
         },
         // Gold -> honey. 700-500 are fills / borders / washes; 400-100 are dark honey TEXT shades
         // (100 darkest). Text on honey fills uses ash-200.
         gold: {
-          700: '#E0A22A',
-          600: '#EDB03A',
-          500: '#FFC24B', // honey-400
+          700: '#E0A21A',
+          600: '#F0B72E',
+          500: '#FFC93C', // honey
           400: '#8A5E0C',
           300: '#744E08',
           200: '#5E3F06',
@@ -64,9 +64,9 @@ export default {
         },
         // Iron -> hairlines and rules.
         iron: {
-          800: '#E4D9C4', // oat-300
-          700: '#D3C5A8',
-          600: '#B3A387',
+          800: '#E3EADF', // line
+          700: '#CBD5C8',
+          600: '#A9B7AB',
         },
         // The app uses Tailwind's green/red/neutral/yellow/amber for correct/wrong feedback and a few
         // surfaces. They were authored for a dark theme, so the scales are inverted here too: low

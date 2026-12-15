@@ -45,7 +45,7 @@ const KIND_CHIP: Record<QuizQuestion['kind'], string> = {
 };
 
 const fieldClass =
-  'w-full rounded-xl border border-iron-800 bg-soot-950/60 p-3 text-ash-200 outline-none focus:border-gold-500/60';
+  'w-full rounded-xl border border-iron-800 bg-soot-850 p-3 text-ash-200 outline-none focus:border-ember-500';
 
 const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -127,7 +127,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                 aria-label={`Mark answer ${index + 1} as correct`}
                 className={`shrink-0 rounded-full border p-1.5 transition-colors ${
                   q.correctIndex === index
-                    ? 'border-green-400/60 bg-green-500/20 text-green-300'
+                    ? 'border-[#3dbe6b] bg-green-500/20 text-[#14532d]'
                     : 'border-iron-800 text-ash-600 hover:text-ash-300'
                 }`}
               >
@@ -160,7 +160,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                 }}
                 disabled={q.options.length <= 2}
                 aria-label={`Remove answer ${index + 1}`}
-                className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-600 hover:border-red-500/40 hover:text-red-300 disabled:opacity-30"
+                className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-600 hover:border-[#e5604f] hover:text-[#7a1f15] disabled:opacity-30"
               >
                 <Trash2 size={14} />
               </button>
@@ -172,7 +172,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
           <button
             type="button"
             onClick={() => update(q.id, { options: [...q.options, ''] } as Partial<QuizQuestion>)}
-            className="mt-2 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-gold-400"
+            className="mt-2 inline-flex items-center gap-1 text-xs font-black text-ash-500 hover:text-forge-400"
           >
             <Plus size={12} /> Add answer
           </button>
@@ -194,8 +194,8 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
             onClick={() => update(q.id, { isTrue: value } as Partial<QuizQuestion>)}
             className={`rounded-xl border py-3 text-sm font-black transition-colors ${
               q.isTrue === value
-                ? 'border-green-400/60 bg-green-500/15 text-green-300'
-                : 'border-iron-800 bg-soot-900/70 text-ash-500 hover:bg-iron-800/40'
+                ? 'border-[#3dbe6b] bg-[#e9f8ee] text-[#14532d]'
+                : 'border-iron-800 bg-white text-ash-500 hover:bg-soot-700'
             }`}
           >
             {value ? 'True' : 'False'}
@@ -213,7 +213,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
         <label className="mb-1 block text-xs font-bold text-ash-500">
           Tap words to blank them ({blankIndexes.length} selected)
         </label>
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-iron-800 bg-soot-950/40 p-3 leading-relaxed">
+        <div className="flex flex-wrap gap-1.5 rounded-xl border border-iron-800 bg-soot-850 p-3 leading-relaxed">
           {verseWords(verseText).map((word, i) => {
             const blankable = isBlankableWord(word);
             return (
@@ -224,9 +224,9 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                 onClick={() => onToggle(i)}
                 className={`rounded px-1.5 py-0.5 text-sm transition-colors ${
                   chosen.has(i)
-                    ? 'bg-gold-600 font-bold text-ash-200'
+                    ? 'bg-forge-500 font-bold text-ash-200'
                     : blankable
-                      ? 'text-ash-200 hover:bg-iron-800/60'
+                      ? 'text-ash-200 hover:bg-soot-700'
                       : 'text-ash-600'
                 }`}
               >
@@ -243,7 +243,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
     <button
       type="button"
       onClick={() => setVersePickerFor({ kind, replaceId: id })}
-      className="inline-flex items-center gap-2 text-xs font-black text-ash-500 hover:text-gold-400"
+      className="inline-flex items-center gap-2 text-xs font-black text-ash-500 hover:text-forge-400"
     >
       <RefreshCw size={12} /> Change verse
     </button>
@@ -258,7 +258,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
           key={key}
           type="button"
           onClick={() => onPick(key)}
-          className="rounded-lg border border-iron-800 bg-soot-900/70 px-3 py-1.5 text-xs font-black text-ash-300 hover:border-gold-500/40 hover:text-gold-400"
+          className="rounded-lg border border-iron-800 bg-white px-3 py-1.5 text-xs font-black text-ash-300 hover:border-forge-500 hover:text-forge-400"
         >
           {label}
         </button>
@@ -270,7 +270,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
     <div className="space-y-3">
       {autoFillRow((d) => update(q.id, autoFillBlanks(q, d)))}
       {wordChooser(q.verseText, q.blankIndexes, (i) => update(q.id, toggleBlanksWord(q, i)))}
-      <div className="rounded-xl border border-iron-800 bg-soot-950/40 p-3">
+      <div className="rounded-xl border border-iron-800 bg-soot-850 p-3">
         <div className="mb-2 text-xs font-bold text-ash-500">
           Word bank (answers in green)
         </div>
@@ -282,8 +282,8 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                 key={i}
                 className={`rounded-lg border px-3 py-1 text-sm font-bold ${
                   isAnswer
-                    ? 'border-green-400/60 bg-green-500/15 text-green-200'
-                    : 'border-iron-800 bg-soot-900/60 text-ash-400'
+                    ? 'border-[#3dbe6b] bg-[#e9f8ee] text-[#14532d]'
+                    : 'border-iron-800 bg-white text-ash-400'
                 }`}
               >
                 {option}
@@ -300,10 +300,10 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
     <div className="space-y-3">
       {autoFillRow((d) => update(q.id, autoFillTyped(q, d)))}
       {wordChooser(q.verseText, q.blankIndexes, (i) => update(q.id, toggleTypedWord(q, i)))}
-      <div className="rounded-xl border border-iron-800 bg-soot-950/40 p-3">
+      <div className="rounded-xl border border-iron-800 bg-soot-850 p-3">
         <div className="text-lg text-ash-200">{q.prompt}</div>
-        <div className="mt-2 text-xs text-ash-500">
-          Players type: <span className="font-bold text-green-300">{q.answers.join(', ')}</span>
+        <div className="mt-2 text-sm font-bold text-ash-400">
+          Players type: <span className="font-bold text-[#14532d]">{q.answers.join(', ')}</span>
         </div>
       </div>
       {changeVerseButton('type', q.id)}
@@ -312,21 +312,21 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
 
   const renderBuilder = (q: VerseBuilderQuestion) => (
     <div className="space-y-3">
-      <div className="rounded-xl border border-iron-800 bg-soot-950/40 p-3">
+      <div className="rounded-xl border border-iron-800 bg-soot-850 p-3">
         <div className="mb-2 text-xs font-bold text-ash-500">Chunks, in order</div>
         <div className="flex flex-wrap gap-2">
           {q.chunks.map((chunk, i) => (
-            <span key={i} className="rounded-lg border border-iron-800 bg-soot-900/60 px-3 py-1 text-sm text-ash-200">
+            <span key={i} className="rounded-lg border border-iron-800 bg-white px-3 py-1 text-sm text-ash-200">
               {chunk}
             </span>
           ))}
         </div>
-        <div className="mt-2 text-xs text-ash-600">Players reassemble these in the right order.</div>
+        <div className="mt-2 text-sm font-bold text-ash-400">Players reassemble these in the right order.</div>
       </div>
       <button
         type="button"
         onClick={() => setVersePickerFor({ kind: 'builder', replaceId: q.id })}
-        className="inline-flex items-center gap-2 text-xs font-black text-ash-500 hover:text-gold-400"
+        className="inline-flex items-center gap-2 text-xs font-black text-ash-500 hover:text-forge-400"
       >
         <RefreshCw size={12} /> Change verse
       </button>
@@ -350,8 +350,8 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
             return (
               <div
                 key={q.id}
-                className={`rounded-2xl border bg-soot-900/50 ${
-                  problem ? 'border-amber-500/30' : 'border-iron-800/60'
+                className={`rounded-2xl border bg-white ${
+                  problem ? 'border-[#e0b050]' : 'border-iron-800'
                 }`}
               >
                 <div className="flex items-start gap-3 p-3">
@@ -361,7 +361,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                       onClick={() => move(index, -1)}
                       disabled={index === 0}
                       aria-label="Move question up"
-                      className="rounded border border-iron-800 p-1 text-ash-500 hover:text-gold-400 disabled:opacity-30"
+                      className="rounded border border-iron-800 p-1 text-ash-500 hover:text-forge-400 disabled:opacity-30"
                     >
                       <ChevronUp size={12} />
                     </button>
@@ -370,7 +370,7 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                       onClick={() => move(index, 1)}
                       disabled={index === questions.length - 1}
                       aria-label="Move question down"
-                      className="rounded border border-iron-800 p-1 text-ash-500 hover:text-gold-400 disabled:opacity-30"
+                      className="rounded border border-iron-800 p-1 text-ash-500 hover:text-forge-400 disabled:opacity-30"
                     >
                       <ChevronDown size={12} />
                     </button>
@@ -382,23 +382,23 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                     className="min-w-0 flex-1 text-left"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="rounded bg-iron-800/40 px-1.5 py-0.5 text-[10px] font-black text-ash-500">
+                      <span className="rounded bg-soot-700 px-1.5 py-0.5 text-[10px] font-black text-ash-500">
                         {KIND_CHIP[q.kind]}
                       </span>
                       <span className="text-xs font-black text-ash-600">#{index + 1}</span>
                       {problem && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-amber-400">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#8a5a00]">
                           <AlertTriangle size={10} /> {problem}
                         </span>
                       )}
                     </div>
                     <div className="mt-1 truncate text-sm text-ash-200">
                       {q.kind === 'builder'
-                        ? <span className="text-gold-400">{q.reference}</span>
+                        ? <span className="text-ember-400">{q.reference}</span>
                         : q.prompt.trim() || <span className="text-ash-600">Untitled question</span>}
                     </div>
                     {q.kind === 'type' && (
-                      <div className="mt-0.5 text-xs text-ash-600">Answers: {q.answers.join(', ')}</div>
+                      <div className="mt-0.5 text-sm font-bold text-ash-400">Answers: {q.answers.join(', ')}</div>
                     )}
                   </button>
 
@@ -406,18 +406,18 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
                     type="button"
                     onClick={() => remove(q.id)}
                     aria-label={`Delete question ${index + 1}`}
-                    className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-red-500/40 hover:text-red-300"
+                    className="shrink-0 rounded-lg border border-iron-800 p-2 text-ash-500 hover:border-[#e5604f] hover:text-[#7a1f15]"
                   >
                     <Trash2 size={14} />
                   </button>
                 </div>
 
                 {expanded && (
-                  <div className="space-y-3 border-t border-iron-800/60 p-3">
+                  <div className="space-y-3 border-t border-iron-800 p-3">
                     {generatedKind(q.kind) ? (
                       <>
                         {q.reference && (
-                          <div className="text-xs font-black text-gold-400">{q.reference}</div>
+                          <div className="text-xs font-black text-ember-400">{q.reference}</div>
                         )}
                         {q.kind === 'blanks'
                           ? renderBlanks(q)
@@ -485,40 +485,40 @@ const QuizBuilder: React.FC<QuizBuilderProps> = ({ quiz, onChange }) => {
           <button
             type="button"
             onClick={() => add('mc')}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-white px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-forge-500 hover:bg-soot-700"
           >
-            <Plus size={16} className="text-gold-400" /> Multiple choice
+            <Plus size={16} className="text-ember-400" /> Multiple choice
           </button>
           <button
             type="button"
             onClick={() => add('tf')}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-white px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-forge-500 hover:bg-soot-700"
           >
-            <CircleCheck size={16} className="text-gold-400" /> True / false
+            <CircleCheck size={16} className="text-ember-400" /> True / false
           </button>
           <button
             type="button"
             onClick={() => { setGenError(null); setVersePickerFor({ kind: 'blanks' }); }}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-white px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-forge-500 hover:bg-soot-700"
           >
-            <BookOpen size={16} className="text-gold-400" /> Fill blanks
+            <BookOpen size={16} className="text-ember-400" /> Fill blanks
           </button>
           <button
             type="button"
             onClick={() => { setGenError(null); setVersePickerFor({ kind: 'type' }); }}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-white px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-forge-500 hover:bg-soot-700"
           >
-            <Pencil size={16} className="text-gold-400" /> Type the word
+            <Pencil size={16} className="text-ember-400" /> Type the word
           </button>
           <button
             type="button"
             onClick={() => { setGenError(null); setVersePickerFor({ kind: 'builder' }); }}
-            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-soot-900/70 px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-gold-500/40 hover:bg-iron-800/40"
+            className="inline-flex flex-col items-center gap-1 rounded-xl border border-iron-800 bg-white px-3 py-4 text-center text-xs font-black text-ash-200 transition-colors hover:border-forge-500 hover:bg-soot-700"
           >
-            <ListOrdered size={16} className="text-gold-400" /> Verse builder
+            <ListOrdered size={16} className="text-ember-400" /> Verse builder
           </button>
         </div>
-        {genError && <div className="mt-2 text-xs text-red-300">{genError}</div>}
+        {genError && <div className="mt-2 text-xs text-[#7a1f15]">{genError}</div>}
       </div>
 
       <VersePicker
