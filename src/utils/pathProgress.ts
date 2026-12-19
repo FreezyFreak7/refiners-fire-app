@@ -3,6 +3,8 @@
  * A passage counts as done after one completed solo run in any mode. Nothing here is a lock:
  * every passage stays playable, "done" only changes what the path home shows.
  */
+import { finishTask } from './journey';
+
 export type PathMode = 'blanks' | 'builder' | 'guess_verse';
 
 export interface ChapterProgress {
@@ -36,6 +38,7 @@ export const REVIEW_DAYS = [1, 3, 7, 21];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export function recordPathRun(chapterId: string, mode: PathMode): void {
+  finishTask('practice');
   try {
     const all = loadPathProgress();
     const prev = all[chapterId];

@@ -1,5 +1,6 @@
+import PipIcon from './PipIcon';
 import React from 'react';
-import { LogIn, LogOut, ListChecks, Lightbulb, Type, Sprout, Sun, User, UserRound, Users } from 'lucide-react';
+import { LogIn, LogOut, UserRound } from 'lucide-react';
 import { avatarSrc } from '../../data/avatars';
 import type { UserProfile } from '../../utils/userProfile';
 import { P, fredoka } from './Pippin';
@@ -16,28 +17,19 @@ interface AppShellProps {
   children: React.ReactNode;
 }
 
-const NAV: { id: NavId; label: string; icon: (c?: string) => React.ReactNode; color: string }[] = [
-  { id: 'learn', label: 'LEARN', color: P.leafEdge, icon: (c) => <Sprout size={26} strokeWidth={2.4} color={c} /> },
-  { id: 'live', label: 'LIVE CLASS', color: P.plum, icon: (c) => <Users size={26} strokeWidth={2.4} color={c} /> },
-  { id: 'daily', label: 'DAILY', color: P.honeyEdge, icon: (c) => <Sun size={26} strokeWidth={2.4} color={c} /> },
-  { id: 'word', label: 'WORD', color: P.leafEdge, icon: (c) => <Type size={26} strokeWidth={2.4} color={c} /> },
-  { id: 'trivia', label: 'TRIVIA', color: P.sky, icon: (c) => <Lightbulb size={26} strokeWidth={2.4} color={c} /> },
-  { id: 'furnace', label: 'SPROUT SPRINT', color: '#F07A1A', icon: (c) => <Sprout size={26} strokeWidth={2.4} color={c} /> },
-  { id: 'quizzes', label: 'MY QUIZZES', color: P.sky, icon: (c) => <ListChecks size={26} strokeWidth={2.4} color={c} /> },
-  { id: 'profile', label: 'PROFILE', color: P.apple, icon: (c) => <User size={26} strokeWidth={2.4} color={c} /> },
+const NAV: { id: NavId; label: string }[] = [
+  { id: 'learn', label: 'LEARN' },
+  { id: 'live', label: 'LIVE CLASS' },
+  { id: 'daily', label: 'DAILY' },
+  { id: 'word', label: 'WORD' },
+  { id: 'trivia', label: 'TRIVIA' },
+  { id: 'furnace', label: 'SPROUT SPRINT' },
+  { id: 'quizzes', label: 'MY QUIZZES' },
+  { id: 'profile', label: 'PROFILE' },
 ];
 
 export const PippinMark: React.FC<{ size?: number }> = ({ size = 44 }) => (
-  <svg width={size} height={size} viewBox="0 0 200 200" aria-hidden="true">
-    <rect width="200" height="200" rx="44" fill={P.leaf} />
-    <path d="M100 58 L100 86" stroke={P.leafEdge} strokeWidth="11" strokeLinecap="round" />
-    <path d="M100 66C76 66 60 52 58 36 82 32 98 46 100 66Z" fill="#F4FAF1" />
-    <path d="M100 62C124 58 140 42 140 26 116 24 100 42 100 62Z" fill="#fff" />
-    <ellipse cx="100" cy="144" rx="72" ry="68" fill="#F0D9A8" />
-    <ellipse cx="76" cy="138" rx="19" ry="23" fill="#fff" /><ellipse cx="124" cy="138" rx="19" ry="23" fill="#fff" />
-    <circle cx="79" cy="142" r="10" fill="#2A231E" /><circle cx="127" cy="142" r="10" fill="#2A231E" />
-    <path d="M86 176Q100 188 114 176" stroke="#2A231E" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-  </svg>
+  <img src="/pip/sky-192.png" width={size} height={size} className="rounded-[23%]" alt="" />
 );
 
 /**
@@ -65,7 +57,7 @@ const AppShell: React.FC<AppShellProps> = ({ active, isMember, profile, onNaviga
                 className="flex items-center gap-3.5 rounded-2xl border-2 px-3.5 py-3 text-left"
                 style={{ ...fredoka, fontWeight: 600, fontSize: 17, borderColor: on ? P.leaf : 'transparent', background: on ? P.leafTint : 'transparent', color: on ? '#1C7A3F' : P.muted }}
               >
-                {n.icon(n.color)}{n.label}
+                <PipIcon name={n.id} />{n.label}
               </button>
             );
           })}

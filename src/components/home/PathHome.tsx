@@ -1,14 +1,18 @@
+import PipIcon from '../ui/PipIcon';
+import PipScene from '../ui/PipScene';
+import { PippinMark } from '../ui/AppShell';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Lightbulb, BookOpen, Check, Snowflake, Type, RefreshCw, ChevronRight, Coffee, Crown, Trophy, Flame, Layers, ListChecks, LogIn, LogOut, Play, Search, Sprout, Sun, User, UserRound, Users, X } from 'lucide-react';
+import { BookOpen, Check, Snowflake, RefreshCw, ChevronRight, Coffee, Crown, Trophy, Layers, LogIn, LogOut, Play, Search, Sprout, UserRound, X } from 'lucide-react';
 import { PATH_UNITS, type PathStepSource } from '../../data/pathUnits';
 import { fetchTopScores, dailyBoardId, type LeaderboardEntry } from '../../utils/leaderboard';
-import { dailyKey } from '../../utils/dailyChallenge';
+import { flowersEarned, historyForDevice, todayKey, resetTime } from '../../utils/journey';
+import Journey from './Journey';
 import { avatarSrc } from '../../data/avatars';
 import type { UserProfile } from '../../utils/userProfile';
 import type { AuthTab } from '../main-menu/AuthModal';
 import { wordDoneToday } from '../../utils/dailyWord';
 import { dueReviewIds, loadPathProgress, loadPathUnit, savePathUnit, type PathMode, type PathProgress } from '../../utils/pathProgress';
-import { Bud, Bush, Flower, GroveTree, PipArt, Mound, Sprout as SproutArt, Tree, Tuft, type GrowthStage } from './GardenArt';
+import { Bud, Bush, Flower, GroveTree, Mound, Sprout as SproutArt, Tree, Tuft, type GrowthStage } from './GardenArt';
 
 /**
  * Pippin home: a garden path through one unit of the Bible, a left nav, and a right rail.
@@ -91,7 +95,7 @@ const PathHome: React.FC<PathHomeProps> = ({
   const [selId, setSelId] = useState<string>('');
   const sel = steps.find((c) => c.id === selId) || steps[currentIdx === -1 ? 0 : currentIdx];
   const [modeIdx, setModeIdx] = useState(0);
-  const [panel, setPanel] = useState<null | 'how' | 'credits' | 'units'>(null);
+  const [panel, setPanel] = useState<null | 'how' | 'credits' | 'units' | 'grove'>(null);
 
   useEffect(() => { setSelId(''); setModeIdx(0); }, [unit.id]);
 
@@ -141,27 +145,40 @@ const PathHome: React.FC<PathHomeProps> = ({
   const totalDone = unitStats.reduce((n, u) => n + u.done, 0);
   const totalSteps = unitStats.reduce((n, u) => n + u.total, 0);
 
+  const [day, setDay] = useState(() => todayKey());
+  useEffect(() => {
+    const refresh = () => setDay(todayKey());
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+
   // Today's daily board, for the race card. Falls back to plain copy if the board can't be read.
   const [board, setBoard] = useState<LeaderboardEntry[] | null>(null);
   useEffect(() => {
     let off = false;
-    fetchTopScores(dailyBoardId(dailyKey()), 3).then((r) => { if (!off) setBoard(r); }).catch(() => { if (!off) setBoard([]); });
+    setBoard(null);
+    fetchTopScores(dailyBoardId(day), 3).then((r) => { if (!off) setBoard(r); }).catch(() => { if (!off) setBoard([]); });
     return () => { off = true; };
-  }, []);
+  }, [day]);
 
-  const wordDone = wordDoneToday();
+  const blooms = flowersEarned(historyForDevice());
+  const wordDone = wordDoneToday(day);
   const dueCount = dueReviewIds(Date.now(), progress).length;
   const completedCount = Object.values(progress).filter((p) => (p.runs || 0) > 0).length;
 
   const nav = [
-    { id: 'learn', label: 'LEARN', icon: <Sprout size={26} strokeWidth={2.4} color={C.leafEdge} />, active: true, on: () => {} },
-    { id: 'live', label: 'LIVE CLASS', icon: <Users size={26} strokeWidth={2.4} color={C.plum} />, on: onOpenLive },
-    { id: 'daily', label: 'DAILY', icon: <Sun size={26} strokeWidth={2.4} color={C.honeyEdge} />, on: onOpenDaily },
-    { id: 'word', label: 'WORD', icon: <Type size={26} strokeWidth={2.4} color={C.leafEdge} />, on: onOpenWord },
-    { id: 'trivia', label: 'TRIVIA', icon: <Lightbulb size={26} strokeWidth={2.4} color={C.sky} />, on: () => onOpenTrivia() },
-    { id: 'furnace', label: 'SPROUT SPRINT', icon: <Sprout size={26} strokeWidth={2.4} color="#F07A1A" />, on: onOpenFurnace },
-    { id: 'quizzes', label: 'MY QUIZZES', icon: <ListChecks size={26} strokeWidth={2.4} color={C.sky} />, on: onOpenProfile },
-    { id: 'profile', label: 'PROFILE', icon: <User size={26} strokeWidth={2.4} color={C.apple} />, on: onOpenProfile },
+    { id: 'learn', label: 'LEARN', icon: <PipIcon name="learn" />, active: true, on: () => {} },
+    { id: 'live', label: 'LIVE CLASS', icon: <PipIcon name="live" />, on: onOpenLive },
+    { id: 'daily', label: 'DAILY', icon: <PipIcon name="daily" />, on: onOpenDaily },
+    { id: 'word', label: 'WORD', icon: <PipIcon name="word" />, on: onOpenWord },
+    { id: 'trivia', label: 'TRIVIA', icon: <PipIcon name="trivia" />, on: () => onOpenTrivia() },
+    { id: 'furnace', label: 'SPROUT SPRINT', icon: <PipIcon name="furnace" />, on: onOpenFurnace },
+    { id: 'quizzes', label: 'MY QUIZZES', icon: <PipIcon name="quizzes" />, on: onOpenProfile },
+    { id: 'profile', label: 'PROFILE', icon: <PipIcon name="profile" />, on: onOpenProfile },
   ];
 
   const fredoka: React.CSSProperties = { fontFamily: 'Fredoka, sans-serif' };
@@ -205,7 +222,7 @@ const PathHome: React.FC<PathHomeProps> = ({
           )}
           {st === 'current' && (
             <>
-              <g className="pip-bob"><PipArt x={outerX - 28 * k} y={rowH * 0.08} s={0.6 * k} eyes="happy" /></g>
+              <g className="pip-bob"><image style={{ clipPath: "inset(0 round 24%)", transformBox: "fill-box" }} href="/pip/plum_happy.webp" x={outerX - 22 * k} y={rowH * 0.12} width={44 * k} height={44 * k} /></g>
               <g className="pip-sway"><SproutArt x={farX} y={rowH * 0.8} s={0.7 * k} /></g>
               <g className="pip-sway" style={{ animationDelay: '-1.4s' }}><Bud x={farX - 26 * k} y={rowH * 0.86} s={0.9 * k} /></g>
             </>
@@ -313,16 +330,7 @@ const PathHome: React.FC<PathHomeProps> = ({
         {/* Left nav (md and up) */}
         <nav aria-label="Main" className="sticky top-0 hidden h-screen w-[248px] shrink-0 flex-col gap-1.5 border-r-2 px-4 py-6 md:flex" style={{ borderColor: C.line }}>
           <div className="flex items-center gap-2.5 px-2.5 pb-5">
-            <svg width="44" height="44" viewBox="0 0 200 200" aria-hidden="true">
-              <rect width="200" height="200" rx="44" fill={C.leaf} />
-              <path d="M100 58 L100 86" stroke={C.leafEdge} strokeWidth="11" strokeLinecap="round" />
-              <path d="M100 66C76 66 60 52 58 36 82 32 98 46 100 66Z" fill="#F4FAF1" />
-              <path d="M100 62C124 58 140 42 140 26 116 24 100 42 100 62Z" fill="#fff" />
-              <ellipse cx="100" cy="144" rx="72" ry="68" fill="#F0D9A8" />
-              <ellipse cx="76" cy="138" rx="19" ry="23" fill="#fff" /><ellipse cx="124" cy="138" rx="19" ry="23" fill="#fff" />
-              <circle cx="79" cy="142" r="10" fill="#2A231E" /><circle cx="127" cy="142" r="10" fill="#2A231E" />
-              <path d="M86 176Q100 188 114 176" stroke="#2A231E" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-            </svg>
+            <PippinMark />
             <span style={{ ...fredoka, fontWeight: 700, fontSize: 28, color: C.leafEdge, letterSpacing: '-.01em' }}>pippin</span>
           </div>
           {nav.map((n) => (
@@ -350,19 +358,23 @@ const PathHome: React.FC<PathHomeProps> = ({
           <main className="min-w-0 flex-1 px-4 pb-28 pt-4 md:px-8 md:pb-14 md:pt-6">
             {/* Phone top bar */}
             <div className="mb-3 flex items-center justify-between md:hidden">
-              <span className="flex items-center gap-1.5" style={{ ...fredoka, fontWeight: 700, fontSize: 19, color: '#FF9F2E' }}><Flame size={22} fill="#FF9F2E" strokeWidth={0} />{streak}</span>
+              <span className="flex items-center gap-1.5" style={{ ...fredoka, fontWeight: 700, fontSize: 19, color: '#FF9F2E' }}><PipIcon name="flame" size={22} /><span className="sr-only">Day streak </span>{streak}</span>
               <span style={{ ...fredoka, fontWeight: 700, fontSize: 24, color: C.leafEdge }}>pippin</span>
-              <span style={{ ...fredoka, fontWeight: 700, fontSize: 19, color: C.apple }}>{versesRefined}</span>
+              <span className="flex items-center gap-1.5" style={{ ...fredoka, fontWeight: 700, fontSize: 19, color: C.apple }}><PipIcon name="fruit" size={22} /><span className="sr-only">Verses planted </span>{versesRefined}</span>
             </div>
 
             <div className="mx-auto w-full max-w-[560px]">
+              <Journey day={day} username={profile?.username} due={dueCount}
+                passage={sel.source.kind === 'book' ? sel.title : sel.ref}
+                onPractice={() => start(MODES[modeIdx].id)} onWord={onOpenWord}
+                onReview={onOpenReview} onRace={onOpenDaily} onGrove={() => setPanel('grove')} />
               <div className="flex items-center gap-4 rounded-[20px] px-5 py-4" style={{ background: C.leaf, borderBottom: `5px solid ${C.leafEdge}`, color: C.leafInk }}>
                 <div className="min-w-0 flex-1">
-                  <div style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.08em' }}>{unit.testament.toUpperCase()} · UNIT {unitIndex + 1} OF {PATH_UNITS.length}</div>
+                  <div style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.08em' }}>{unit.testament.toUpperCase()} <span className="whitespace-nowrap">· UNIT {unitIndex + 1} OF {PATH_UNITS.length}</span></div>
                   <div style={{ ...fredoka, fontWeight: 700, fontSize: 26, lineHeight: 1.15 }}>{unit.title}</div>
                 </div>
                 <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
-                  <button type="button" onClick={() => onOpenTrivia(unit.id)} className="inline-flex items-center justify-center gap-1.5 rounded-[14px] border-2 bg-white px-3.5 py-2" style={{ ...fredoka, borderColor: C.leafEdge, borderBottomWidth: 5, fontWeight: 600, fontSize: 15 }}><Lightbulb size={16} strokeWidth={2.6} color={C.sky} />Trivia</button>
+                  <button type="button" onClick={() => onOpenTrivia(unit.id)} className="inline-flex items-center justify-center gap-1.5 rounded-[14px] border-2 bg-white px-3.5 py-2" style={{ ...fredoka, borderColor: C.leafEdge, borderBottomWidth: 5, fontWeight: 600, fontSize: 15 }}><PipIcon name="trivia" size={18} />Trivia</button>
                   <button type="button" onClick={() => setPanel('units')} className="rounded-[14px] border-2 bg-white px-3.5 py-2" style={{ ...fredoka, borderColor: C.leafEdge, borderBottomWidth: 5, fontWeight: 600, fontSize: 15 }}>All units</button>
                 </div>
               </div>
@@ -387,12 +399,12 @@ const PathHome: React.FC<PathHomeProps> = ({
           <aside className="flex w-full flex-col gap-4 px-4 pb-28 md:px-8 md:pb-14 lg:w-[340px] lg:shrink-0 lg:pb-14 lg:pl-2 lg:pr-6 lg:pt-6">
             <div className="hidden gap-2.5 md:flex">
               <div className="flex flex-1 items-center gap-2 rounded-2xl border-2 px-3 py-2.5" style={{ borderColor: C.line, borderBottomWidth: 4 }}>
-                <Flame size={26} fill="#FF9F2E" strokeWidth={0} />
+                <PipIcon name="flame" size={26} />
                 <div><div style={{ ...fredoka, fontWeight: 700, fontSize: 20, lineHeight: 1 }}>{streak}</div><div style={{ fontWeight: 700, fontSize: 12, color: C.muted }}>day streak</div></div>
                 {freezes > 0 && <span className="ml-auto inline-flex items-center gap-1" title={`${freezes} streak ${freezes === 1 ? 'freeze' : 'freezes'}: covers one missed day`} style={{ fontWeight: 800, fontSize: 13, color: C.sky }}><Snowflake size={16} strokeWidth={2.6} />{freezes}</span>}
               </div>
               <div className="flex flex-1 items-center gap-2 rounded-2xl border-2 px-3 py-2.5" style={{ borderColor: C.line, borderBottomWidth: 4 }}>
-                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7c-2-2-7-1.5-7 3.5C5 16 8.5 21 12 21s7-5 7-10.5C19 5.5 14 5 12 7z" fill="#F5564A" /><path d="M12 7c0-2 .6-3.5 2-4.5" stroke={C.leafEdge} strokeWidth="2" strokeLinecap="round" fill="none" /><path d="M13.5 5c1.5-1.4 3.5-1.2 4.5-.5-.8 1.6-2.8 2.2-4.5.5z" fill={C.leaf} /></svg>
+                <PipIcon name="fruit" />
                 <div><div style={{ ...fredoka, fontWeight: 700, fontSize: 20, lineHeight: 1 }}>{versesRefined}</div><div style={{ fontWeight: 700, fontSize: 12, color: C.muted }}>verses planted</div></div>
               </div>
             </div>
@@ -401,8 +413,8 @@ const PathHome: React.FC<PathHomeProps> = ({
               <div style={{ ...fredoka, fontWeight: 700, fontSize: 20 }}>Today</div>
               <div className="mt-2.5 flex flex-col gap-2">
                 <button type="button" onClick={onOpenWord} className="flex items-center gap-3 rounded-[14px] border-2 px-3.5 py-2.5 text-left" style={{ borderColor: wordDone ? C.line : C.leaf, borderBottomWidth: 4, background: wordDone ? '#fff' : '#F2FBF5' }}>
-                  <Type size={24} strokeWidth={2.4} color={C.leafEdge} />
-                  <span className="min-w-0 flex-1"><span className="block" style={{ ...fredoka, fontWeight: 600, fontSize: 17 }}>Word of the day</span><span className="block" style={{ fontWeight: 700, fontSize: 13, color: C.muted }}>{wordDone ? 'Done. A new word at midnight UTC' : 'Five letters, six tries'}</span></span>
+                  <PipIcon name="word" size={24} />
+                  <span className="min-w-0 flex-1"><span className="block" style={{ ...fredoka, fontWeight: 600, fontSize: 17 }}>Word of the day</span><span className="block" style={{ fontWeight: 700, fontSize: 13, color: C.muted }}>{wordDone ? 'Done. New word at ' + resetTime(day) : 'Five letters, six tries'}</span></span>
                   {wordDone ? <Check size={20} strokeWidth={3.4} color={C.leafEdge} /> : <ChevronRight size={20} color={C.muted} />}
                 </button>
                 <button type="button" onClick={onOpenReview} disabled={dueCount === 0} className="flex items-center gap-3 rounded-[14px] border-2 px-3.5 py-2.5 text-left disabled:cursor-default" style={{ borderColor: dueCount ? C.honey : C.line, borderBottomWidth: 4, background: dueCount ? '#FFF8E3' : '#fff' }}>
@@ -416,7 +428,7 @@ const PathHome: React.FC<PathHomeProps> = ({
             <div className="rounded-[20px] border-2 p-4" style={{ borderColor: C.line, borderBottomWidth: 5 }}>
               <div className="flex items-baseline justify-between">
                 <div style={{ ...fredoka, fontWeight: 700, fontSize: 20 }}>Your Grove</div>
-                <button type="button" onClick={() => setPanel('units')} style={{ fontWeight: 800, fontSize: 13, color: C.sky }}>VIEW ALL</button>
+                <button type="button" onClick={() => setPanel('grove')} style={{ fontWeight: 800, fontSize: 13, color: C.sky }}>VIEW ALL</button>
               </div>
               <div className="mt-2.5 flex items-end justify-between gap-0.5 rounded-[14px] px-2 pt-3" style={{ background: '#F4FAF1' }}>
                 {unitStats.map((u) => (
@@ -435,7 +447,7 @@ const PathHome: React.FC<PathHomeProps> = ({
                 <Trophy size={16} strokeWidth={2.6} /> DAILY RACE
               </div>
               <div style={{ ...fredoka, fontWeight: 700, fontSize: 34, lineHeight: 1.08, margin: '12px 0 8px' }}>Can you take #1 today?</div>
-              <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: '.04em', color: '#A99BDD' }}>Resets at midnight UTC</div>
+              <div style={{ fontWeight: 700, fontSize: 13, letterSpacing: '.04em', color: '#A99BDD' }}>Resets at {resetTime(day)}</div>
               <div className="mt-5" style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.5, color: '#D8D0F5' }}>Ten questions, the same for every player. Faster correct answers score more. Beat the world.</div>
               <div className="mt-6 flex flex-col gap-2.5">
                 {board && board.length > 0 ? board.map((e, i) => (
@@ -445,11 +457,11 @@ const PathHome: React.FC<PathHomeProps> = ({
                     <span style={{ fontWeight: 800, fontSize: 15, color: i === 0 ? C.honey : '#fff' }}>{e.score}</span>
                   </div>
                 )) : board ? (
-                  <div className="rounded-xl px-4 py-3" style={{ background: 'rgba(255,255,255,.08)', fontWeight: 700, fontSize: 14, color: '#D8D0F5' }}>Nobody has posted yet today. The top spot is open.</div>
+                  <div className="rounded-xl px-4 py-3" style={{ background: 'rgba(255,255,255,.08)', fontWeight: 700, fontSize: 14, color: '#D8D0F5' }}>Set the pace with your first run.</div>
                 ) : null}
               </div>
               <button type="button" onClick={onOpenDaily} className="mt-6 w-full rounded-[14px] py-3.5" style={{ ...fredoka, background: C.honey, borderBottom: `5px solid ${C.honeyEdge}`, fontWeight: 700, fontSize: 18, color: '#3A2A00' }}>
-                {board && board.length > 0 ? 'Race for #1' : 'Claim #1'}
+                {board && board.length > 0 ? 'Race for #1' : 'Start the race'}
               </button>
             </div>
           </aside>
@@ -470,6 +482,37 @@ const PathHome: React.FC<PathHomeProps> = ({
           <button type="button" aria-label="Close" className="absolute inset-0 bg-black/40" onClick={() => setPanel(null)} />
           <div className="relative max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-[24px] border-2 bg-white p-6" style={{ borderColor: C.line, borderBottomWidth: 6 }}>
             <button type="button" onClick={() => setPanel(null)} aria-label="Close" className="absolute right-4 top-4 rounded-xl p-1.5 hover:bg-[#E8EDE6]" style={{ color: C.muted }}><X size={20} /></button>
+
+            {panel === 'grove' && (
+              <div>
+                <h2 style={fredoka} className="text-2xl font-bold">Your Grove</h2>
+                <div className="relative mx-auto mt-3 max-w-[260px] overflow-hidden rounded-2xl">
+                  <PipScene scene={blooms ? 'watering' : 'planting'} className="mx-auto w-full max-w-[300px]" />
+                  <svg viewBox="0 0 360 36" aria-hidden="true" className="absolute bottom-[12%] w-full">
+                  {Array.from({ length: Math.min(12, blooms) }, (_, i) => (
+                    <Flower key={i} x={180 + (i % 2 ? -1 : 1) * (14 + Math.floor(i / 2) * 24)}
+                      y={i % 3 === 0 ? 34 : 25} color={['#EC6085', '#8059D6', '#FFFFFF'][i % 3]} />
+                  ))}
+                  </svg>
+                </div>
+                <p className="my-3 text-sm font-bold">{blooms} weekly {blooms === 1 ? 'flower' : 'flowers'} on this device. Finish Word, practice, a review or a race on three different days in a week to grow one.</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {unitStats.map(u => (
+                    <button type="button" key={u.id} onClick={() => {
+                      savePathUnit(u.id);
+                      setUnitId(u.id);
+                      setPanel(null);
+                      window.scrollTo(0, 0);
+                    }} className="flex flex-col items-center rounded-xl border-2 border-b-4 border-[#D7E9D0] bg-[#F4FAF1] p-1 hover:border-[#3DBE6B]">
+                      <GroveTree stage={growthFor(u.done, u.total)} size={56} />
+                      <span style={fredoka} className="text-sm font-bold">{u.title}</span>
+                      <span className="mt-auto text-xs font-bold">{u.done}/{u.total}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-3 text-sm font-bold">Choose a seed to open its unit. Each new step grows the tree. Finish the unit to see fruit.</p>
+              </div>
+            )}
 
             {panel === 'units' && (
               <div>

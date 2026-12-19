@@ -1,3 +1,5 @@
+import PipScene from '../ui/PipScene';
+import { finishTask, resetTime } from '../../utils/journey';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useEnterKey } from '../../utils/useEnterKey';
 import { Flame, Loader2, Share2, Trophy } from 'lucide-react';
@@ -138,6 +140,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
   };
 
   const finish = () => {
+    finishTask('race', dayKey);
     setPhase('done');
     setResult({ score, versesCorrect: correctCount });
   };
@@ -195,7 +198,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
         </Card>
 
         <div className="mt-5">
-          <Leaderboard boardId={boardId} title={`World leaderboard · ${dayKey}`} highlightUid={user?.uid} emptyText="Nobody has posted yet today. The top spot is open." />
+          <Leaderboard boardId={boardId} title={`World leaderboard · ${dayKey}`} highlightUid={user?.uid} emptyText="Play a round to set today’s pace." />
         </div>
       </Shell>
     );
@@ -205,7 +208,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
     return (
       <Shell onBack={onBack}>
         <Card className="px-6 py-8 text-center">
-          <Trophy size={40} className="mx-auto" color={P.honeyEdge} strokeWidth={2.4} />
+          <PipScene scene={correctCount === QUESTIONS_PER_DAY ? 'trophy' : 'cheering'} />
           <div className="mt-2" style={{ fontWeight: 800, fontSize: 13, letterSpacing: '.08em', color: P.muted }}>YOUR SCORE</div>
           <div style={{ ...fredoka, fontWeight: 700, fontSize: 56, lineHeight: 1.1 }}>{score}</div>
           <div style={{ fontWeight: 700, fontSize: 15, color: P.muted }}>out of {maxDailyScore()}</div>
@@ -222,6 +225,8 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
             {shareMsg && <span style={{ fontWeight: 800, fontSize: 14 }}>{shareMsg}</span>}
           </div>
 
+          <p className="mt-4 font-bold">Pip has ten fresh questions for you at {resetTime(dayKey)}.</p>
+          <button type="button" onClick={onBack} className="btn-secondary mt-3 rounded-2xl px-5 py-2.5 font-bold" style={fredoka}>Back to today’s journey</button>
           {isMember && user && !profile?.username ? (
             <ClaimUsername uid={user.uid} />
           ) : isMember ? (
@@ -238,7 +243,7 @@ const DailyChallenge: React.FC<DailyChallengeProps> = ({
         </Card>
 
         <div className="mt-5">
-          <Leaderboard boardId={boardId} title={`World leaderboard · ${dayKey}`} highlightUid={user?.uid} emptyText="Nobody has posted yet today. Be the first." refreshKey={boardRefresh} />
+          <Leaderboard boardId={boardId} title={`World leaderboard · ${dayKey}`} highlightUid={user?.uid} emptyText="Your score can start today’s board." refreshKey={boardRefresh} />
         </div>
       </Shell>
     );

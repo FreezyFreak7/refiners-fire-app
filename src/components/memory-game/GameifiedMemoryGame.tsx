@@ -1,3 +1,4 @@
+import PipScene from '../ui/PipScene';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useEnterKey } from '../../utils/useEnterKey';
 import {
@@ -920,7 +921,7 @@ const GameifiedMemoryGame: React.FC<MemoryGameProps> = ({ onBack, isMember, init
         const accuracy = totalQuestions ? Math.round((correctCount / totalQuestions) * 100) : 0;
         return (
           <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10 text-center">
-            <Award size={56} className="mx-auto" color={P.honeyEdge} strokeWidth={2.2} />
+            <PipScene scene={accuracy === 100 ? 'trophy' : 'cheering'} />
             <h1 className="mt-3" style={{ ...fredoka, fontWeight: 700, fontSize: 36 }}>Run complete</h1>
             <p style={{ fontWeight: 700, fontSize: 16, color: P.muted }}>
               {correctCount} of {totalQuestions} verses correct. {accuracy === 100 ? 'A perfect run.' : 'Every run plants a little more.'}

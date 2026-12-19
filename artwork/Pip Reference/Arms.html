@@ -1,0 +1,10 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pip • Arm colours</title>
+<style>body{margin:3% auto;max-width:1150px;font:16px system-ui;color:#493729;padding:12px}main{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}article{background:#f8f5ee;text-align:center;border-radius:18px;padding:16px 0}small{display:block;margin:6px 0 16px}a{color:inherit}img{display:block;height:100%;width:auto;margin:auto}.frame{height:min(35vw,410px);overflow:hidden;display:flex;justify-content:center}.mini{height:64px;width:40px;margin:12px auto}.frame img{flex:none}article:first-child img{height:104%;margin-top:-1%}h1{margin:0}p{line-height:1.5}@media(max-width:680px){main{grid-template-columns:1fr 1fr}.frame{height:60vw}}</style>
+<h1>Pip · Arm colour studies</h1><p>Compare the right elbow against the shaded edge. Each card includes a 64 px preview.</p><main></main>
+<script>
+for(let i=0;i<4;i++){
+const src=i?'Arm studies.png':'Previous/Surprised cheeks.png'
+const img='<img src="'+src+'" style="transform:translateX('+[0,32.2,0,-32.2][i]+'%)">'
+document.querySelector('main').innerHTML+='<article><b>'+['Current','1 · Golden tan','2 · Fine outline','3 · Match feet'][i]+'</b><small>'+['Surprised','#D29A58','#D29A58 + #995C30','#C48E55'][i]+'</small><a href="'+src+'"><div class="frame">'+img+'</div></a><div class="frame mini">'+img+'</div>64 px</article>'
+}
+</script><p>Colours are design targets. Select a pose to see the full-resolution artwork.</p>

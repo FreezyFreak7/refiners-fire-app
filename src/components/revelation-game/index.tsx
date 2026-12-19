@@ -1,3 +1,4 @@
+import PipScene from '../ui/PipScene';
 import { ProgressPill, FeedbackSheet } from '../ui/Pippin';
 import React, { useState, useEffect, useRef } from 'react';
 import { Flame, Award, BookOpen, Layers, Home, Scroll, Mail, Megaphone, Droplet, Scale, Sun, Sword, Search, Users, Radio, Trophy, ArrowRight, ArrowLeft, Key, ChevronRight, Sprout } from 'lucide-react';
@@ -1186,9 +1187,7 @@ const RevelationGame = ({ onBack, username, user, authLoading, isMember, initial
         {appState === 'finished' && (
           <div className="w-full max-w-xl text-center animate-in zoom-in duration-300">
             <div className="plate p-8 space-y-6">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl border border-iron-800 bg-forge-500/10">
-                <Award className="h-10 w-10 text-ember-400" />
-              </div>
+              <PipScene scene="cheering" />
               <div className="space-y-2">
                 <div className="text-xs text-ember-400">Run Complete</div>
                 <h2 className="font-display text-3xl font-bold text-ash-200">Final Score</h2>

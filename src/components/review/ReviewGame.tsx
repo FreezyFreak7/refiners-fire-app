@@ -1,3 +1,5 @@
+import PipScene from '../ui/PipScene';
+import { finishTask } from '../../utils/journey';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Flame, Snowflake, Sprout } from 'lucide-react';
 import { loadBible } from '../../utils/bible';
@@ -92,6 +94,7 @@ const ReviewGame: React.FC<Props> = ({ onBack, onRecord }) => {
       const mine = run.map((r, i) => ({ r, ok: answers[i] })).filter((x) => x.r.stepId === id);
       recordReviewResult(id, mine.every((x) => x.ok));
     }
+    finishTask('review');
     setDone(true);
     onRecord(answers.filter(Boolean).length).then(setResult).catch(console.error);
   }, [run, idx, stepIds, answers, onRecord]);
@@ -141,7 +144,7 @@ const ReviewGame: React.FC<Props> = ({ onBack, onRecord }) => {
 
       {done ? (
         <div className="mt-16 text-center">
-          <Sprout size={44} className="mx-auto" color={P.leafEdge} />
+          <PipScene scene="watering" />
           <div className="mt-3" style={{ ...fredoka, fontWeight: 700, fontSize: 40, color: P.ink }}>{right} of {run.length}</div>
           <p className="mt-2" style={{ fontWeight: 700, fontSize: 17, color: P.muted }}>
             {missedTitles.length === 0 ? 'Every verse is fresh again. They will come back later, a little further apart each time.' : `Back tomorrow: ${missedTitles.join(', ')}.`}

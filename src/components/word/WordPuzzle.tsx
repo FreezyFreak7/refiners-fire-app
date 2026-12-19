@@ -1,5 +1,7 @@
+import PipIcon from '../ui/PipIcon';
+import { finishTask, resetTime } from '../../utils/journey';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Delete, Flame, Share2, Snowflake } from 'lucide-react';
+import { Delete, Share2, Snowflake } from 'lucide-react';
 import { loadBible, type BibleData } from '../../utils/bible';
 import { MAX_GUESSES, WORD_LEN, WORD_STORAGE_KEY, answerFor, buildWordLists, gridText, puzzleNumber, scoreGuess, verseFor, type TileState } from '../../utils/dailyWord';
 import { utcDayKey, type ActivityResult } from '../../utils/userStats';
@@ -52,6 +54,10 @@ const WordPuzzle: React.FC<Props> = ({ onBack, onRecord }) => {
   const won = !!answer && saved.guesses[saved.guesses.length - 1] === answer;
   const lost = !won && saved.guesses.length >= MAX_GUESSES;
   const over = won || lost;
+  const resultCard = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (over && lists) resultCard.current?.scrollIntoView({ block: 'nearest' });
+  }, [over, lists]);
   const number = puzzleNumber(day);
 
   const flash = useCallback((msg: string) => {
@@ -93,6 +99,7 @@ const WordPuzzle: React.FC<Props> = ({ onBack, onRecord }) => {
     const next = { ...saved, recorded: true };
     setSaved(next);
     save(next);
+    finishTask('word', saved.day);
     onRecord(won).then(setResult).catch(console.error);
   }, [over, saved, won, onRecord]);
 
@@ -143,7 +150,7 @@ const WordPuzzle: React.FC<Props> = ({ onBack, onRecord }) => {
           </div>
 
           <div className="mx-auto mt-1 flex w-full max-w-[330px] flex-col gap-2" role="grid" aria-label="Guesses">
-            {Array.from({ length: MAX_GUESSES }, (_, i) => (
+            {Array.from({ length: over ? saved.guesses.length : MAX_GUESSES }, (_, i) => (
               <div key={i} className="grid grid-cols-5 gap-2" role="row">
                 {Array.from({ length: WORD_LEN }, (_, j) => {
                   const c = cell(i, j);
@@ -181,29 +188,33 @@ const WordPuzzle: React.FC<Props> = ({ onBack, onRecord }) => {
           )}
 
           {over && (
-            <Card tone={won ? 'leaf' : 'white'} className="pip-rise mt-6 p-5">
-              <div style={{ ...fredoka, fontWeight: 700, fontSize: 26 }}>
-                {won ? (saved.guesses.length === 1 ? 'First try!' : `Got it in ${saved.guesses.length}`) : <>The word was <span className="uppercase" style={{ color: P.leafEdge }}>{answer}</span></>}
-              </div>
-              {verse && (
-                <p className="mt-3" style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 17, lineHeight: 1.5 }}>
-                  “{verse.text}” <span className="whitespace-nowrap" style={{ fontWeight: 800, fontSize: 14, color: won ? P.leafInk : P.skyInk }}>{verse.reference}</span>
-                </p>
-              )}
-              {result && (
-                <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1" style={{ fontWeight: 800, fontSize: 15 }}>
-                  <span className="inline-flex items-center gap-1.5"><Flame size={18} fill="#FF9F2E" strokeWidth={0} /> {result.streak} day streak</span>
-                  {result.earnedFreeze && <span className="inline-flex items-center gap-1.5"><Snowflake size={17} /> You earned a streak freeze</span>}
-                  {result.usedFreeze && <span className="inline-flex items-center gap-1.5"><Snowflake size={17} /> A freeze kept your streak alive</span>}
+            <section ref={resultCard} aria-label="Word result" className="mt-6 scroll-mb-5">
+              <Card tone={won ? 'garden' : 'white'} className="pip-rise px-4 pb-5 pt-3 text-center sm:px-7">
+                <img src={won ? '/pip/companion/celebration.webp' : '/pip/companion/puzzled.webp'}
+                  alt="" className="mx-auto h-40 w-full object-contain sm:h-48" />
+                <h2 className="mt-1 text-3xl font-bold" style={{ ...fredoka, color: won ? '#197747' : P.ink }}>
+                  {won ? (saved.guesses.length === 1 ? 'First try!' : `Got it in ${saved.guesses.length}`) : <>The word was <span className="uppercase" style={{ color: P.leafEdge }}>{answer}</span></>}
+                </h2>
+                {verse && (
+                  <p className="mx-auto mt-3 max-w-md text-balance" style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 17, lineHeight: 1.5 }}>
+                    “{verse.text}” <span className="mt-1 block" style={{ fontWeight: 800, fontSize: 14, color: won ? '#197747' : P.skyInk }}>{verse.reference}</span>
+                  </p>
+                )}
+                {result && (
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1" style={{ fontWeight: 800, fontSize: 15 }}>
+                    <span className="inline-flex items-center gap-1.5"><PipIcon name="flame" size={20} /> {result.streak} day streak</span>
+                    {result.earnedFreeze && <span className="inline-flex items-center gap-1.5"><Snowflake size={17} /> You earned a streak freeze</span>}
+                    {result.usedFreeze && <span className="inline-flex items-center gap-1.5"><Snowflake size={17} /> A freeze kept your streak alive</span>}
+                  </div>
+                )}
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                  <button type="button" onClick={share} className="btn-primary inline-flex w-full items-center justify-center sm:w-auto gap-2 rounded-2xl px-5 py-2.5 text-base font-bold" style={fredoka}><Share2 size={17} /> Share result</button>
+                  <button type="button" onClick={onBack} className="btn-secondary w-full rounded-2xl sm:w-auto px-5 py-2.5 text-base font-bold" style={fredoka}>Back to the path</button>
+                  {shareMsg && <span role="status" className="w-full" style={{ fontWeight: 800, fontSize: 14 }}>{shareMsg}</span>}
                 </div>
-              )}
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button type="button" onClick={share} className="btn-primary inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-base font-bold" style={fredoka}><Share2 size={17} /> Share result</button>
-                <button type="button" onClick={onBack} className="btn-secondary rounded-2xl px-5 py-2.5 text-base font-bold" style={fredoka}>Back to the path</button>
-                {shareMsg && <span style={{ fontWeight: 800, fontSize: 14 }}>{shareMsg}</span>}
-              </div>
-              <div className="mt-3" style={{ fontWeight: 700, fontSize: 13, opacity: 0.75 }}>A new word comes at midnight UTC.</div>
-            </Card>
+                <div className="mt-3" style={{ fontWeight: 700, fontSize: 13, opacity: 0.75 }}>Come back at {resetTime(day)} for a new word and verse.</div>
+              </Card>
+            </section>
           )}
         </>
       )}

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { PippinMark } from '../ui/AppShell';
 import { P, fredoka } from '../ui/Pippin';
 
 interface LaunchAnimationProps {
@@ -35,7 +34,7 @@ const LaunchAnimation: React.FC<LaunchAnimationProps> = ({ onComplete }) => {
       <div className="relative flex items-center justify-center">
         <span className="rf-launch-ring absolute h-40 w-40 rounded-full border-4" style={{ borderColor: P.leaf }} />
         <span className="rf-launch-ring absolute h-40 w-40 rounded-full border-4" style={{ borderColor: P.skyBright, animationDelay: '0.55s' }} />
-        <div className="rf-launch-flame"><PippinMark size={120} /></div>
+        <div className="rf-launch-flame"><img src="/pip/waving.webp" width="170" height="170" className="rounded-full" alt="" /></div>
       </div>
 
       <h1 className="rf-launch-title mt-8 text-center" style={{ ...fredoka, fontWeight: 700, fontSize: 64, color: P.leafEdge, letterSpacing: '-.01em' }}>

@@ -29,8 +29,7 @@ const AvatarImage: React.FC<{ id: string | null; size: number }> = ({ id, size }
       alt=""
       width={size}
       height={size}
-      className="rounded-full border border-iron-800 object-cover"
-      style={{ width: size, height: size }}
+      className="aspect-square h-auto rounded-full border border-iron-800 object-cover"
     />
   );
 };
@@ -171,8 +170,8 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
 
       {pickingAvatar && (
         <div className="mt-5 border-t border-iron-800 pt-4">
-          <div className="mb-3 font-display text-lg font-bold text-ash-200">Choose your mark</div>
-          <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
+          <div className="mb-3 font-display text-lg font-bold text-ash-200">Choose your avatar</div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(48px,1fr))] justify-items-center gap-3 sm:grid-cols-6">
             {AVATARS.map((avatar) => {
               const selected = profile?.avatarId === avatar.id;
               return (
@@ -184,7 +183,7 @@ const IdentityCard: React.FC<IdentityCardProps> = ({
                   title={avatar.label}
                   aria-label={avatar.label}
                   aria-pressed={selected}
-                  className={`relative rounded-full transition-transform hover:scale-105 ${
+                  className={`relative aspect-square w-full max-w-14 rounded-full transition-transform hover:scale-105 ${
                     selected ? 'ring-2 ring-forge-500 ring-offset-2 ring-offset-soot-900' : ''
                   }`}
                 >

@@ -5,6 +5,12 @@ Items are grouped by what they depend on, not by priority.
 
 ---
 
+## Pippin music and sound effects
+
+- Sketch a short original theme for Pip. Try a gentle acoustic loop for the path and Grove and a livelier variation for Daily Race. Leave space for quiet reading.
+- Prototype short sounds for tapping Pip, answering, finishing a journey and growing a flower. Keep retries gentle. Check existing game audio before layering new cues.
+- Give music and effects separate controls, remember preferences and test on phone speakers and headphones. Check that all feedback remains clear with sound off.
+
 ## Shipped
 
 - **Google sign-in** — with anonymous-account linking, so a guest who signs in keeps their uid
@@ -148,14 +154,21 @@ should win: they survive a cleared browser and sync across devices.
 
 ## Progression and identity
 
-### Profile avatars
+### Customize Pip for profiles and live rooms
 
-Simplest version: a chosen icon/colour, no uploads. Uploads mean Firebase Storage, image
-resizing, and moderation of what people upload — a much bigger job, and a real moderation
-burden on a faith app. Recommend starting with a curated set.
+Keep the existing ready-made avatars and let players build their own Pip.
 
-Avatars should also show up on the live-room player list, where players currently appear as
-bare names.
+- Draw standalone transparent accessories such as glasses, headphones, flower crowns and scarves. Align each piece to the same Pip template so players can mix and match them.
+- Let players choose an expression and background, try on or remove accessories, and preview both a round profile portrait and a full-body character.
+- Save the design to the player's account. Use the portrait beside their name in live rooms and show their customized character in the lobby and on the results podium.
+- Check that accessories fit around Pip’s sprout and leave expressions readable at small sizes.
+- Let players unlock special accessories through achievements and preview how to earn each one.
+
+### Pip animations
+
+- Start with a blink, a welcoming wave and a short celebration when a player finishes a lesson.
+- Try tap reactions for Ask Pip and a greeting from each player's customized Pip in live rooms.
+- Keep accessories aligned as Pip moves. Respect reduced-motion preferences with still poses.
 
 ### Ranks and achievements — the overcomer's ladder
 

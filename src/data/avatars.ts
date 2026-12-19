@@ -22,8 +22,19 @@ export interface Avatar {
   ext: 'png' | 'webp';
 }
 
-// Labels are just display text — rename them to whatever you intended these figures to be.
 export const AVATARS: Avatar[] = [
+  { id: 'pip-sky', label: 'Sky Pip', ext: 'webp' },
+  { id: 'pip-joy', label: 'Laughing Pip', ext: 'webp' },
+  { id: 'pip-reader', label: 'Pip reading', ext: 'webp' },
+  { id: 'pip-royal', label: 'Pip in a crown', ext: 'webp' },
+  { id: 'pip-wink', label: 'Winking Pip', ext: 'webp' },
+  { id: 'pip-dreamer', label: 'Pip under the moon', ext: 'webp' },
+  { id: 'pip-sunny', label: 'Pip in sunglasses', ext: 'webp' },
+  { id: 'pip-bloom', label: 'Pip in a flower crown', ext: 'webp' },
+  { id: 'pip-curious', label: 'Curious Pip', ext: 'webp' },
+  { id: 'pip-love', label: 'Heart eyes Pip', ext: 'webp' },
+  { id: 'pip-surprise', label: 'Surprised Pip', ext: 'webp' },
+  { id: 'pip-music', label: 'Pip listening to music', ext: 'webp' },
   { id: 'avatar-1', label: 'The Shepherd', ext: 'webp' },
   { id: 'avatar-2', label: 'The Teacher', ext: 'webp' },
   { id: 'avatar-3', label: 'The Disciple', ext: 'webp' },
